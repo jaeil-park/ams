@@ -325,6 +325,7 @@ async def send_now(db: AsyncSession) -> models.ReportDispatch:
     try:
         count = await _build_and_send(db, key, now)
     except Exception as e:
+        logger.exception("파트 재고 보고 수동 발송 실패: %s", key)
         await db.rollback()
         await _finish(db, dispatch_id, now, ok=False, error=str(e))
         raise
