@@ -105,8 +105,8 @@
             <span class="text-slate-600 font-medium flex-1 truncate">{{ item.model }}</span>
             <AppBadge :status="item.status" />
             <div class="flex items-center gap-2 shrink-0">
-              <AppButton variant="secondary" class="px-2 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
-              <AppButton variant="danger" class="px-2 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
+              <AppButton variant="secondary" class="px-2.5 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
+              <AppButton variant="danger-soft" class="px-2.5 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
             </div>
           </div>
         </div>
@@ -139,8 +139,8 @@
       </template>
       <template #actions="{ item }">
         <div class="flex items-center gap-2">
-          <AppButton variant="secondary" class="px-2 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
-          <AppButton variant="danger" class="px-2 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
+          <AppButton variant="secondary" class="px-2.5 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
+          <AppButton variant="danger-soft" class="px-2.5 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
         </div>
       </template>
     </AppTable>

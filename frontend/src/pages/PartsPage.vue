@@ -82,8 +82,8 @@
           <AppButton variant="secondary" class="px-2 py-1 text-2xs bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-300" @click="openAddStockModal(item)">입고 추가</AppButton>
           <!-- Register part usage trigger -->
           <AppButton variant="secondary" class="px-2 py-1 text-2xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-300" @click="openUsageModal(item)">사용등록</AppButton>
-          <AppButton variant="secondary" class="px-2 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
-          <AppButton variant="danger" class="px-2 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
+          <AppButton variant="secondary" class="px-2.5 py-1 text-2xs" @click="openEditModal(item)">수정</AppButton>
+          <AppButton variant="danger-soft" class="px-2.5 py-1 text-2xs" @click="handleDelete(item.id)">삭제</AppButton>
         </div>
       </template>
     </AppTable>

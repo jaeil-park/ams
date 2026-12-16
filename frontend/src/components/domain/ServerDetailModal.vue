@@ -1,5 +1,5 @@
 <template>
-  <AppModal :is-open="isOpen" title="서버 상세 자산 정보" size="lg" @close="emit('close')">
+  <AppModal :is-open="isOpen" :title="server ? `서버 상세 · ${server.serial_tag}` : '서버 상세'" size="lg" @close="emit('close')">
     <div class="space-y-6 font-sans text-xs" v-if="server">
       <!-- 1. Top Linked Info Area -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
@@ -10,9 +10,9 @@
           </span>
         </div>
         <div>
-          <span class="block text-4xs font-bold text-slate-400 uppercase tracking-wider">담당자 / 연락처</span>
-          <span class="block font-semibold text-slate-700 text-xs mt-0.5">
-            {{ server.host_name || '-' }} / {{ server.service_ip || '-' }}
+          <span class="block text-4xs font-bold text-slate-400 uppercase tracking-wider">입고일</span>
+          <span class="block font-semibold text-slate-700 text-xs mt-0.5 font-mono">
+            {{ server.in_date || '-' }}
           </span>
         </div>
         <div>
@@ -110,97 +110,26 @@
       </div>
 
 
-      <!-- 3. Specifications details Grid -->
-      <div>
-        <h4 class="font-bold text-slate-800 mb-2 pb-1 border-b border-slate-100">하드웨어 상세 사양</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-3 text-slate-600">
-          <div>
-            <span class="text-slate-400 font-semibold">장비 모델명:</span>
-            <span class="ml-1 text-slate-800 font-bold">{{ server.model }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">시리얼 태그(S/N):</span>
-            <span class="ml-1 text-slate-800 font-mono font-bold">{{ server.serial_tag }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">제조사(Vendor):</span>
-            <span class="ml-1 text-slate-800 font-medium">{{ server.vendor || '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">CPU 모델:</span>
-            <span class="ml-1 text-slate-800 font-medium">{{ server.cpu_model || '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">CPU 코어수:</span>
-            <span class="ml-1 text-slate-800 font-medium">{{ server.cpu_core ? server.cpu_core + ' Cores' : '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">메모리 사양:</span>
-            <span class="ml-1 text-slate-800 font-medium">
-              {{ server.mem_capacity ? server.mem_capacity + 'GB' : '' }} 
-              {{ server.mem_gen }} 
-              {{ server.mem_qty ? `(${server.mem_qty}개)` : '' }}
-            </span>
-          </div>
-          <div class="sm:col-span-2">
-            <span class="text-slate-400 font-semibold">DISK 1:</span>
-            <span class="ml-1 text-slate-800 font-medium">
-              {{ server.disk1_spec }} {{ server.disk1_qty ? `x ${server.disk1_qty}개` : '' }} 
-              {{ server.disk1_raid ? `(RAID ${server.disk1_raid})` : '' }}
-            </span>
-          </div>
-          <div class="sm:col-span-2" v-if="server.disk2_spec">
-            <span class="text-slate-400 font-semibold">DISK 2:</span>
-            <span class="ml-1 text-slate-800 font-medium">
-              {{ server.disk2_spec }} {{ server.disk2_qty ? `x ${server.disk2_qty}개` : '' }}
-              {{ server.disk2_raid ? `(RAID ${server.disk2_raid})` : '' }}
-            </span>
-          </div>
-          <div class="sm:col-span-2" v-for="n in [3, 4, 5]" :key="n" v-show="server[`disk${n}_spec`]">
-            <span class="text-slate-400 font-semibold">DISK {{ n }}:</span>
-            <span class="ml-1 text-slate-800 font-medium">
-              {{ server[`disk${n}_spec`] }} {{ server[`disk${n}_qty`] ? `x ${server[`disk${n}_qty`]}개` : '' }}
-              {{ server[`disk${n}_raid`] ? `(RAID ${server[`disk${n}_raid`]})` : '' }}
-            </span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">NIC 1:</span>
-            <span class="ml-1 text-slate-800 font-medium">{{ server.nic1 || '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold">NIC 2:</span>
-            <span class="ml-1 text-slate-800 font-medium">{{ server.nic2 || '-' }}</span>
-          </div>
-          <div class="sm:col-span-3" v-if="server.extra_parts && server.extra_parts.length">
-            <span class="text-slate-400 font-semibold">추가 파트:</span>
-            <span class="ml-1 text-slate-800 font-medium">
-              {{ server.extra_parts.map((p: any) => `${p.name}${p.spec ? ' ' + p.spec : ''}${p.qty ? ` x${p.qty}` : ''}`).join(', ') }}
-            </span>
-          </div>
-          <div class="sm:col-span-3" v-if="server.notes">
-            <span class="text-slate-400 font-semibold">비고:</span>
-            <span class="ml-1 text-slate-800 font-medium whitespace-pre-wrap">{{ server.notes }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Firmware Details -->
-      <div>
-        <h4 class="font-bold text-slate-800 mb-2 pb-1 border-b border-slate-100">펌웨어 버전 정보</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-slate-600 font-mono">
-          <div>
-            <span class="text-slate-400 font-semibold font-sans">BIOS Ver:</span>
-            <span class="ml-1 text-slate-800 font-semibold">{{ server.bios_ver || '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold font-sans">iDRAC Ver:</span>
-            <span class="ml-1 text-slate-800 font-semibold">{{ server.idrac_ver || '-' }}</span>
-          </div>
-          <div>
-            <span class="text-slate-400 font-semibold font-sans">RAID Controller:</span>
-            <span class="ml-1 text-slate-800 font-semibold">{{ server.raid_ver || '-' }}</span>
-          </div>
-        </div>
+      <!-- 3. 하드웨어 사양 · 펌웨어 -->
+      <div class="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-4">
+        <section>
+          <h4 class="font-bold text-slate-800 mb-2 pb-1 border-b border-slate-100">하드웨어 상세 사양</h4>
+          <dl class="spec-kv">
+            <template v-for="row in specRows" :key="row.label">
+              <dt>{{ row.label }}</dt>
+              <dd :class="[row.mono ? 'font-mono' : '', row.value ? '' : 'is-empty', row.pre ? 'whitespace-pre-wrap' : '']">{{ row.value || '-' }}</dd>
+            </template>
+          </dl>
+        </section>
+        <section>
+          <h4 class="font-bold text-slate-800 mb-2 pb-1 border-b border-slate-100">네트워크 · 펌웨어</h4>
+          <dl class="spec-kv">
+            <template v-for="row in fwRows" :key="row.label">
+              <dt>{{ row.label }}</dt>
+              <dd :class="['font-mono', row.value ? '' : 'is-empty']">{{ row.value || '-' }}</dd>
+            </template>
+          </dl>
+        </section>
       </div>
 
       <!-- 5. History / Logs Section -->
@@ -241,6 +170,44 @@ const uiStore = useUiStore()
 
 const server = ref<any>(null)
 const projectName = ref('소속 없음')
+
+type SpecRow = { label: string; value: string; mono?: boolean; pre?: boolean }
+const join = (...xs: unknown[]) => xs.filter((x) => x !== null && x !== undefined && x !== '').join(' · ')
+
+const specRows = computed<SpecRow[]>(() => {
+  const v = server.value
+  if (!v) return []
+  const rows: SpecRow[] = [
+    { label: '모델', value: join(v.vendor, v.model) },
+    { label: 'CPU', value: join(v.cpu_model, v.cpu_core ? `${v.cpu_core} Core` : '') },
+    { label: '메모리', value: join(v.mem_capacity ? `${v.mem_capacity}GB` : '', v.mem_gen, v.mem_qty ? `${v.mem_qty}EA` : '') },
+  ]
+  for (const n of [1, 2, 3, 4, 5]) {
+    const spec = String(v[`disk${n}_spec`] ?? '').replace(/^[\s,]+|[\s,]+$/g, '')
+    if (!spec && n > 1) continue
+    const qty = v[`disk${n}_qty`], raid = v[`disk${n}_raid`]
+    rows.push({ label: `디스크 ${n}`, value: spec ? join(spec + (qty ? ` × ${qty}` : ''), raid ? (/raid/i.test(raid) ? raid : `RAID ${raid}`) : '') : '' })
+  }
+  if (v.extra_parts?.length) {
+    rows.push({ label: '추가 파트', value: v.extra_parts.map((p: any) => `${p.name}${p.spec ? ' ' + p.spec : ''}${p.qty ? ` ×${p.qty}` : ''}`).join(', ') })
+  }
+  if (v.notes) rows.push({ label: '비고', value: v.notes, pre: true })
+  return rows
+})
+
+const fwRows = computed<SpecRow[]>(() => {
+  const v = server.value
+  if (!v) return []
+  return [
+    { label: 'NIC 1', value: v.nic1 || '' },
+    { label: 'NIC 2', value: v.nic2 || '' },
+    { label: '호스트명', value: v.host_name || '' },
+    { label: '서비스 IP', value: v.service_ip || '' },
+    { label: 'BIOS', value: v.bios_ver || '' },
+    { label: 'iDRAC/iLO', value: v.idrac_ver || '' },
+    { label: 'RAID', value: v.raid_ver || '' },
+  ]
+})
 const warrantyLoading = ref(false)
 const warrantyInfo = ref<any>(null)
 
@@ -415,4 +382,11 @@ const warrantyBadge = computed<{ label: string; cls: string } | null>(() => {
   return null
 })
 </script>
+
+<style scoped>
+.spec-kv { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); row-gap: 0.4rem; column-gap: 0.75rem; }
+.spec-kv dt { color: rgb(var(--c-ink-4)); font-weight: 600; }
+.spec-kv dd { color: rgb(var(--c-ink)); font-weight: 500; overflow-wrap: anywhere; }
+.spec-kv dd.is-empty { color: rgb(var(--c-ink-4)); font-weight: 400; }
+</style>
 

@@ -14,7 +14,7 @@
         <div>
           <span class="block text-4xs font-bold text-slate-400 uppercase tracking-wider">보증 상태</span>
           <span class="block font-semibold text-slate-700 text-xs mt-0.5">
-            {{ part.warranty_end || '보증 없음' }} 까지
+            {{ part.warranty_end ? `${part.warranty_end} 까지` : '보증 정보 없음' }}
           </span>
         </div>
         <div v-if="part.notes" class="md:col-span-3">

@@ -7,7 +7,7 @@
             v-for="col in columns"
             :key="col.key"
             :class="[
-              'px-5 py-3 text-left text-[11.5px] font-bold text-ink-3 uppercase tracking-wider whitespace-nowrap',
+              'px-4 py-3 text-left text-[11.5px] font-bold text-ink-3 uppercase tracking-wider whitespace-nowrap',
               col.key === 'actions' ? 'sticky-actions bg-surface-2' : '',
               col.sortable ? 'cursor-pointer hover:text-ink select-none' : '',
               sortKey === col.key ? 'text-brand' : ''
@@ -36,7 +36,7 @@
         <!-- Loading Skeleton -->
         <template v-if="loading">
           <tr v-for="n in 5" :key="n">
-            <td v-for="col in columns" :key="col.key" class="px-5 py-3.5 whitespace-nowrap">
+            <td v-for="col in columns" :key="col.key" class="px-4 py-2.5 whitespace-nowrap">
               <div class="h-4 bg-surface-3 rounded animate-pulse w-2/3"></div>
             </td>
           </tr>
@@ -62,7 +62,7 @@
           <td
             v-for="col in columns"
             :key="col.key"
-            :class="['px-5 py-3 whitespace-nowrap text-ink-2', col.key === 'actions' ? 'sticky-actions bg-surface' : '']"
+            :class="['px-4 py-2.5 whitespace-nowrap text-ink-2', col.key === 'actions' ? 'sticky-actions bg-surface' : '']"
           >
             <slot :name="col.key" :item="item" :index="idx">
               {{ item[col.key] }}

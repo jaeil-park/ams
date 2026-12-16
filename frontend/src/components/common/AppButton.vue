@@ -3,8 +3,9 @@
     :type="type"
     :disabled="disabled || loading"
     :class="[
-      'inline-flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed',
+      'inline-flex items-center justify-center font-semibold rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:opacity-50 disabled:cursor-not-allowed',
       variantClasses,
+      sizeDefaults,
       customClass
     ]"
   >
@@ -21,7 +22,7 @@ import { computed } from 'vue'
 
 interface Props {
   type?: 'button' | 'submit' | 'reset'
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-soft'
   loading?: boolean
   disabled?: boolean
   class?: string
@@ -37,6 +38,16 @@ const props = withDefaults(defineProps<Props>(), {
 
 const customClass = computed(() => props.class)
 
+// class 로 넘긴 여백·글자 크기가 기본값과 섞여 무시되지 않도록, 지정한 항목은 기본값을 빼고 붙인다
+const sizeDefaults = computed(() => {
+  const c = ` ${props.class} `
+  return [
+    /\s(px|p)-/.test(c) ? '' : 'px-4',
+    /\s(py|p)-/.test(c) ? '' : 'py-2',
+    /\stext-(\d?xs|sm|base|lg|xl|\[)/.test(c) ? '' : 'text-sm',
+  ].join(' ')
+})
+
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'primary':
@@ -47,6 +58,8 @@ const variantClasses = computed(() => {
       return 'bg-transparent hover:bg-hover text-ink-3 border border-transparent'
     case 'danger':
       return 'bg-rose-600 hover:bg-rose-500 text-white border border-transparent shadow-[0_4px_14px_-6px_rgb(225_29_72/.7)]'
+    case 'danger-soft':
+      return 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/30'
     default:
       return 'btn-accent'
   }

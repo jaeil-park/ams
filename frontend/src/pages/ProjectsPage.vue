@@ -61,14 +61,14 @@
       <table class="min-w-full divide-y divide-slate-200 text-sm">
         <thead class="bg-slate-50 select-none">
           <tr>
-            <th class="px-6 py-3 w-10"></th>
-            <SortTh field="po_number" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">PO 번호</SortTh>
-            <SortTh field="name" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">프로젝트명</SortTh>
-            <SortTh field="customer" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">고객사</SortTh>
-            <SortTh field="manager" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">담당자/연락처</SortTh>
-            <SortTh field="scheduled_date" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">납품일정</SortTh>
-            <SortTh field="status" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">상태</SortTh>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">관리</th>
+            <th class="px-4 py-3 w-10"></th>
+            <SortTh field="po_number" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">PO 번호</SortTh>
+            <SortTh field="name" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">프로젝트명</SortTh>
+            <SortTh field="customer" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">고객사</SortTh>
+            <SortTh field="manager" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">담당자/연락처</SortTh>
+            <SortTh field="scheduled_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">납품일정</SortTh>
+            <SortTh field="status" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">상태</SortTh>
+            <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">관리</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-200 bg-white">
@@ -81,7 +81,7 @@
           <template v-else v-for="proj in projects" :key="proj.id">
             <!-- Master Row -->
             <tr class="hover:bg-slate-50 transition-colors">
-              <td class="px-6 py-4 text-center">
+              <td class="px-4 py-2.5 text-center">
                 <button 
                   type="button" 
                   class="text-slate-400 hover:text-slate-600 transition-colors focus:outline-none"
@@ -97,7 +97,7 @@
                   </svg>
                 </button>
               </td>
-              <td class="px-6 py-4">
+              <td class="px-4 py-2.5">
                 <button
                   type="button"
                   class="font-mono font-bold text-blue-600 hover:underline focus:outline-none"
@@ -115,21 +115,21 @@
                 </span>
                 <span
                   v-else-if="proj.has_po === false && !proj.completion_exemptions?.PO_ATTACHED"
-                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-bold bg-amber-100 text-amber-700 align-middle whitespace-nowrap inline-block"
+                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/25 align-middle whitespace-nowrap inline-block"
                   title="발주 근거 문서(PO·발주서·계약서)가 첨부되지 않았습니다."
                 >
                   발주문서 미첨부
                 </span>
               </td>
-              <td class="px-6 py-4 text-slate-700 font-semibold">{{ proj.name }}</td>
-              <td class="px-6 py-4 text-slate-500 font-semibold whitespace-nowrap">{{ getCustomerName(proj.customer_id) }}</td>
-              <td class="px-6 py-4 text-slate-500">
+              <td class="px-4 py-2.5 text-slate-700 font-semibold">{{ proj.name }}</td>
+              <td class="px-4 py-2.5 text-slate-500 font-semibold whitespace-nowrap">{{ getCustomerName(proj.customer_id) }}</td>
+              <td class="px-4 py-2.5 text-slate-500">
                 <div class="font-medium text-slate-700">{{ proj.manager || '-' }}</div>
                 <div class="text-3xs font-mono whitespace-nowrap">{{ proj.phone || '-' }}</div>
               </td>
-              <td class="px-6 py-4 text-slate-500 font-mono whitespace-nowrap">{{ proj.scheduled_date || '-' }}</td>
+              <td class="px-4 py-2.5 text-slate-500 font-mono whitespace-nowrap">{{ proj.scheduled_date || '-' }}</td>
               <!-- 상태: 클릭해서 바로 변경 -->
-              <td class="px-6 py-4">
+              <td class="px-4 py-2.5">
                 <button
                   type="button"
                   class="flex items-center gap-1 rounded hover:bg-slate-100 px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
@@ -143,10 +143,10 @@
                   </svg>
                 </button>
               </td>
-              <td class="px-6 py-4">
+              <td class="px-4 py-2.5">
                 <div class="flex items-center gap-2 whitespace-nowrap">
-                  <AppButton variant="secondary" class="px-2 py-1 text-2xs" @click="openEditModal(proj)">수정</AppButton>
-                  <AppButton variant="danger" class="px-2 py-1 text-2xs" @click="handleDelete(proj.id)">삭제</AppButton>
+                  <AppButton variant="secondary" class="px-2.5 py-1 text-2xs" @click="openEditModal(proj)">수정</AppButton>
+                  <AppButton variant="danger-soft" class="px-2.5 py-1 text-2xs" @click="handleDelete(proj.id)">삭제</AppButton>
                 </div>
               </td>
             </tr>
