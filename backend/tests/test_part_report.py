@@ -190,3 +190,31 @@ def test_send_now_success(monkeypatch):
 
     (status, count), sent = run(go, monkeypatch)
     assert status == "SENT" and count == 1 and len(sent) == 1
+
+
+def test_stale_manual_sending_expires(monkeypatch):
+    """SENDING 에 멈춘 수동 발송 기록은 10분 뒤 FAILED 로 정리되고, 최근 것은 그대로 둔다."""
+    async def go(factory):
+        now = kst(2026, 12, 16, 23)
+        async with factory() as db:
+            db.add_all([
+                models.ReportDispatch(kind=part_report.KIND, period_key="MANUAL-old", status="SENDING",
+                                      recipients="x", attempts=1, updated_at=now - timedelta(minutes=30)),
+                models.ReportDispatch(kind=part_report.KIND, period_key="MANUAL-new", status="SENDING",
+                                      recipients="x", attempts=1, updated_at=now - timedelta(minutes=2)),
+            ])
+            await db.commit()
+            n = await part_report.expire_stale_manual(db, now)
+        async with factory() as db:
+            rows = {r.period_key: r.status for r in (await db.execute(select(models.ReportDispatch))).scalars()}
+        return n, rows
+
+    (n, rows), _ = run(go, monkeypatch)
+    assert n == 1 and rows == {"MANUAL-old": "FAILED", "MANUAL-new": "SENDING"}
+
+
+def test_xlsx_column_fits_long_part_number():
+    long_pn = "MZ7LH480HAHQ0D3-DELL, HFS480G3H2X069N, 0J1TYJ"
+    p = models.PartInventory(category="DISK", model="Dell 480GB SATA SSD", part_number=long_pn, qty=1, status="IN_STOCK")
+    wb = load_workbook(io.BytesIO(part_report.build_xlsx([(p, None)], datetime.now(part_report.KST))))
+    assert wb["품목별 수량"].column_dimensions["C"].width >= len(long_pn)

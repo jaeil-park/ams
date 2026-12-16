@@ -128,6 +128,14 @@ _THIN = Side(style="thin", color="CBD5E1")
 _BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 
 
+def _text_width(v) -> int:
+    """엑셀 열 폭 계산용 글자 폭. 한글 등 전각 문자는 2칸으로 센다."""
+    if v is None:
+        return 0
+    text = v.strftime("%Y-%m-%d") if isinstance(v, (date, datetime)) else str(v)
+    return sum(2 if ord(ch) > 0x2E7F else 1 for ch in text)
+
+
 def _write_table(ws, title: str, headers: list[str], rows: list[list], widths: list[int], number_cols: set[int]) -> int:
     ws.append([title])
     ws["A1"].font = Font(bold=True, size=13)
@@ -147,7 +155,8 @@ def _write_table(ws, title: str, headers: list[str], rows: list[list], widths: l
                 c.alignment = Alignment(horizontal="right")
                 c.number_format = "#,##0"
     for i, w in enumerate(widths, 1):
-        ws.column_dimensions[get_column_letter(i)].width = w
+        longest = max((_text_width(r[i - 1]) for r in rows if i - 1 < len(r)), default=0)
+        ws.column_dimensions[get_column_letter(i)].width = min(max(w, longest + 2), 60)
     ws.freeze_panes = ws.cell(row=header_row + 1, column=1)
     if rows:
         ws.auto_filter.ref = f"A{header_row}:{get_column_letter(len(headers))}{ws.max_row}"
@@ -311,6 +320,25 @@ async def run_scheduled(now: datetime | None = None, session_factory=async_sessi
             return "FAILED"
         await _finish(db, dispatch_id, now, ok=True, count=count)
         return "SENT"
+
+
+STALE_MANUAL_AFTER = timedelta(minutes=10)
+
+
+async def expire_stale_manual(db: AsyncSession, now: datetime | None = None) -> int:
+    """수동 발송이 SENDING 에 멈춘 기록(발송 도중 오류·재시작)을 FAILED 로 정리한다."""
+    now = now or datetime.now(timezone.utc)
+    res = await db.execute(
+        update(models.ReportDispatch)
+        .where(models.ReportDispatch.kind == KIND,
+               models.ReportDispatch.period_key.like("MANUAL-%"),
+               models.ReportDispatch.status == "SENDING",
+               models.ReportDispatch.updated_at < now - STALE_MANUAL_AFTER)
+        .values(status="FAILED", error="발송이 끝나지 않아 실패로 정리했습니다", updated_at=now)
+    )
+    if res.rowcount:
+        await db.commit()
+    return res.rowcount or 0
 
 
 async def send_now(db: AsyncSession) -> models.ReportDispatch:

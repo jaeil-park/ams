@@ -154,6 +154,7 @@ async def part_report_status(
     current_user: models.User = Depends(require_admin),
 ):
     """분기 보고 메일 설정·다음 발송 예정·최근 발송 기록 (관리자)"""
+    await part_report.expire_stale_manual(db)
     recent = (await db.execute(
         select(models.ReportDispatch)
         .where(models.ReportDispatch.kind == part_report.KIND)
