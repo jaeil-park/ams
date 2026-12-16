@@ -2,6 +2,7 @@
 AMS Backend — FastAPI Application Entry Point
 """
 
+import asyncio
 import logging
 import traceback
 from contextlib import asynccontextmanager
@@ -18,6 +19,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.api.v1.router import api_router
+from app.services import part_report
 from app.services.system_log import record_system_log
 
 # ─── Logging ─────────────────────────────────────
@@ -38,7 +40,16 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """애플리케이션 시작/종료 이벤트"""
     logger.info("🚀 AMS Backend starting up...")
+    # 분기 파트 재고 보고 메일 스케줄러 (worker 마다 돌지만 report_dispatches 유일 제약으로 1번만 발송)
+    stop = asyncio.Event()
+    report_task = asyncio.create_task(part_report.scheduler_loop(stop))
     yield
+    stop.set()
+    report_task.cancel()
+    try:
+        await report_task
+    except (asyncio.CancelledError, Exception):  # noqa: BLE001
+        pass
     logger.info("🛑 AMS Backend shutting down...")
 
 
@@ -64,6 +75,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],  # 엑셀 다운로드 파일명
 )
 
 # ─── Router ──────────────────────────────────────

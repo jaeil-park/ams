@@ -228,7 +228,7 @@ function actionBadge(action: string) {
 }
 
 function actionLabel(action: string) {
-  const map: Record<string, string> = { CREATE: '등록', UPDATE: '수정', DELETE: '삭제' }
+  const map: Record<string, string> = { CREATE: '등록', UPDATE: '수정', DELETE: '삭제', SEND: '메일 발송' }
   return map[action] || action
 }
 

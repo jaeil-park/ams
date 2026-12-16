@@ -7,6 +7,18 @@
         <p class="text-xs text-slate-400 mt-1">부품 재고 및 출고 이력 제어</p>
       </div>
       <div class="flex gap-2">
+        <AppButton variant="secondary" class="text-xs" :loading="downloadLoading" @click="downloadReport">
+          <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          엑셀 다운로드
+        </AppButton>
+        <AppButton v-if="authStore.isAdmin" variant="secondary" class="text-xs" @click="openReportModal">
+          <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          재고 보고 메일
+        </AppButton>
         <AppButton variant="primary" class="text-xs" @click="openCreateModal">
           <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -43,6 +55,7 @@
       :columns="columns" 
       :items="parts" 
       :loading="loading"
+      @sort="handleSort"
     >
       <template #model="{ item }">
         <span 
@@ -265,6 +278,69 @@
       </template>
     </AppModal>
 
+    <!-- 2c. 분기 재고 보고 메일 (관리자) -->
+    <AppModal
+      :is-open="isReportModalOpen"
+      title="분기 파트 재고 보고 메일"
+      size="md"
+      @close="isReportModalOpen = false"
+    >
+      <div class="space-y-4 text-xs font-sans">
+        <div v-if="reportLoading" class="text-slate-400">불러오는 중...</div>
+        <template v-else-if="reportStatus">
+          <div
+            v-if="!reportStatus.smtp_configured"
+            class="p-3 rounded border border-amber-300 bg-amber-50 text-amber-800"
+          >
+            메일 서버(SMTP) 설정이 없어 발송이 꺼져 있습니다. Portainer 스택 환경변수에 SMTP_HOST 등을 넣고 재배포하세요.
+          </div>
+          <div
+            v-else-if="!reportStatus.enabled"
+            class="p-3 rounded border border-slate-300 bg-slate-50 text-slate-600"
+          >
+            정기 발송이 꺼져 있습니다 (PART_REPORT_ENABLED=false). 수동 발송은 가능합니다.
+          </div>
+          <dl class="grid grid-cols-[7rem_1fr] gap-y-2">
+            <dt class="font-semibold text-slate-500">받는 사람</dt>
+            <dd class="text-slate-800">{{ reportStatus.recipients.join(', ') || '-' }}</dd>
+            <dt class="font-semibold text-slate-500">발송 일정</dt>
+            <dd class="text-slate-800">3·6·9·12월 마지막 금요일 (재고·RMA 등 전체 상태 집계, xlsx 첨부)</dd>
+            <dt class="font-semibold text-slate-500">다음 발송</dt>
+            <dd class="text-slate-800">{{ formatDateTime(reportStatus.next_scheduled_at) }}</dd>
+          </dl>
+          <div>
+            <div class="font-semibold text-slate-500 mb-1">최근 발송 기록</div>
+            <div v-if="reportStatus.recent.length === 0" class="text-slate-400">아직 발송 기록이 없습니다.</div>
+            <ul v-else class="divide-y divide-slate-100 border border-slate-200 rounded">
+              <li v-for="r in reportStatus.recent" :key="r.period_key" class="px-3 py-2 flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-mono text-slate-700">{{ r.period_key.startsWith('MANUAL') ? '수동 발송' : r.period_key }}</div>
+                  <div class="text-3xs text-slate-400">{{ formatDateTime(r.sent_at || r.created_at) }} · {{ r.item_count }}개 품목</div>
+                  <div v-if="r.error" class="text-3xs text-red-600 break-all">{{ r.error }}</div>
+                </div>
+                <span
+                  :class="[
+                    'px-2 py-0.5 rounded font-semibold shrink-0',
+                    r.status === 'SENT' ? 'bg-emerald-100 text-emerald-700'
+                      : r.status === 'FAILED' ? 'bg-red-100 text-red-600' : 'bg-slate-100 text-slate-600'
+                  ]"
+                >{{ r.status === 'SENT' ? '발송됨' : r.status === 'FAILED' ? '실패' : '발송 중' }}</span>
+              </li>
+            </ul>
+          </div>
+        </template>
+      </div>
+      <template #footer>
+        <AppButton variant="secondary" @click="isReportModalOpen = false">닫기</AppButton>
+        <AppButton
+          variant="primary"
+          :loading="sendLoading"
+          :disabled="!reportStatus?.smtp_configured"
+          @click="sendReportNow"
+        >지금 발송</AppButton>
+      </template>
+    </AppModal>
+
     <!-- 3. Part History / Detail Modal -->
     <PartHistoryModal 
       v-if="isHistoryOpen && currentPartId" 
@@ -281,6 +357,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '@/utils/api'
 import { useUiStore } from '@/stores/ui'
+import { useAuthStore } from '@/stores/auth'
 import AppButton from '@/components/common/AppButton.vue'
 import AppBadge from '@/components/common/AppBadge.vue'
 import AppTable from '@/components/common/AppTable.vue'
@@ -292,6 +369,7 @@ import PartHistoryModal from '@/components/domain/PartHistoryModal.vue'
 
 const route = useRoute()
 const uiStore = useUiStore()
+const authStore = useAuthStore()
 
 const parts = ref<any[]>([])
 const activeProjects = ref<any[]>([])
@@ -306,14 +384,16 @@ const page = ref(1)
 const limit = ref(10)
 const totalPages = ref(1)
 const totalItems = ref(0)
+const sortField = ref('')
+const sortOrder = ref<'asc' | 'desc'>('asc')
 
 const columns: ColumnDefinition[] = [
-  { key: 'category', label: '구분' },
-  { key: 'model', label: '부품 모델명' },
-  { key: 'part_number', label: '파트넘버' },
-  { key: 'qty', label: '보유 수량' },
-  { key: 'status', label: '상태' },
-  { key: 'location', label: '보관 위치' },
+  { key: 'category', label: '구분', sortable: true },
+  { key: 'model', label: '부품 모델명', sortable: true },
+  { key: 'part_number', label: '파트넘버', sortable: true },
+  { key: 'qty', label: '보유 수량', sortable: true },
+  { key: 'status', label: '상태', sortable: true },
+  { key: 'location', label: '보관 위치', sortable: true },
   { key: 'project_id', label: '할당 프로젝트' },
   { key: 'actions', label: '관리' }
 ]
@@ -424,6 +504,7 @@ async function fetchParts() {
   try {
     let url = `/parts?page=${page.value}&limit=${limit.value}`
     if (search.value) url += `&search=${encodeURIComponent(search.value)}`
+    if (sortField.value) url += `&sort=${sortField.value}&order=${sortOrder.value}`
     
     const res = await api.get(url)
     let data = res.data.data
@@ -487,6 +568,84 @@ function handleLimitChange(newLimit: number) {
   limit.value = newLimit
   page.value = 1
   fetchParts()
+}
+
+// 열 머리글 클릭 정렬 — 서버에서 정렬하므로 페이지를 넘겨도 순서가 이어진다
+function handleSort(payload: { key: string; order: 'asc' | 'desc' }) {
+  sortField.value = payload.key
+  sortOrder.value = payload.order
+  page.value = 1
+  fetchParts()
+}
+
+// 엑셀 다운로드 (분기 보고 메일 첨부와 같은 파일)
+const downloadLoading = ref(false)
+
+async function downloadReport() {
+  downloadLoading.value = true
+  try {
+    const res = await api.get('/parts/report/xlsx', { responseType: 'blob' })
+    const disposition: string = res.headers['content-disposition'] || ''
+    const match = disposition.match(/filename\*=UTF-8''([^;]+)/)
+    const filename = match?.[1] ? decodeURIComponent(match[1]) : 'AMS_파트재고.xlsx'
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(res.data)
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(a.href)
+  } catch (error) {
+    console.error(error)
+    uiStore.addToast('엑셀 다운로드 실패', 'error')
+  } finally {
+    downloadLoading.value = false
+  }
+}
+
+// 분기 재고 보고 메일 (관리자)
+const isReportModalOpen = ref(false)
+const reportLoading = ref(false)
+const sendLoading = ref(false)
+const reportStatus = ref<any>(null)
+
+async function fetchReportStatus() {
+  reportLoading.value = true
+  try {
+    const res = await api.get('/parts/report/status')
+    reportStatus.value = res.data.data
+  } catch (error) {
+    console.error(error)
+    uiStore.addToast('보고 메일 상태 조회 실패', 'error')
+  } finally {
+    reportLoading.value = false
+  }
+}
+
+function openReportModal() {
+  isReportModalOpen.value = true
+  fetchReportStatus()
+}
+
+async function sendReportNow() {
+  const to = reportStatus.value?.recipients?.join(', ') || ''
+  if (!confirm(`현재 파트 재고 보고서를 ${to} 로 지금 보낼까요?`)) return
+  sendLoading.value = true
+  try {
+    const res = await api.post('/parts/report/send')
+    uiStore.addToast(`보고 메일을 보냈습니다 (${res.data.data.item_count}개 품목).`, 'success')
+  } catch (error: any) {
+    console.error(error)
+    uiStore.addToast(error.response?.data?.detail || '보고 메일 발송 실패', 'error')
+  } finally {
+    sendLoading.value = false
+    fetchReportStatus()
+  }
+}
+
+function formatDateTime(d: string | null) {
+  if (!d) return '-'
+  return new Date(d).toLocaleString('ko-KR', {
+    year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit'
+  })
 }
 
 // Single edit workflow

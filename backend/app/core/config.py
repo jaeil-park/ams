@@ -50,6 +50,24 @@ class Settings(BaseSettings):
     DELL_API_TOKEN_URL: str = "https://apigtwb2c.us.dell.com/auth/oauth/v2/token"
     DELL_API_WARRANTY_URL: str = "https://apigtwb2c.us.dell.com/PROD/sbil/eapi/v5/asset-entitlements"
 
+    # ─── 메일 발송 (회사 메일 서버 SMTP) ─────────
+    # SMTP_HOST 가 비어 있으면 메일 기능 전체가 꺼진다. 계정·비밀번호는 Portainer 환경변수로만 넣는다 (.env 커밋 금지)
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_SECURITY: str = "starttls"   # starttls(587) / ssl(465) / none(25, 사내 릴레이)
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""               # 비우면 SMTP_USER 사용
+    SMTP_TIMEOUT_SEC: float = 30.0
+
+    # ─── 분기 파트 재고 보고 메일 ────────────────
+    # 3·6·9·12월 마지막 금요일, PART_REPORT_HOUR 시 이후 한 번 발송 (Asia/Seoul)
+    PART_REPORT_ENABLED: bool = True
+    PART_REPORT_TO: str = "support@ezenuri.com"   # 여러 명이면 쉼표로 구분
+    PART_REPORT_HOUR: int = 9
+    PART_REPORT_CHECK_SEC: float = 600.0          # 발송 시점 확인 주기
+    PART_REPORT_MAX_ATTEMPTS: int = 3             # 발송 실패 시 같은 날 재시도 횟수
+
     # ─── 워런티 조회 ──────────────────────────────
     WARRANTY_LOOKUP_MAX: int = 200          # 한 번에 요청할 수 있는 최대 시리얼 수
     WARRANTY_WORKER_STALE_SEC: int = 180    # 작업자 응답이 이 시간 이상 없으면 '중지'로 표시

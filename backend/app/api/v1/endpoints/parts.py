@@ -4,19 +4,35 @@ app/api/v1/endpoints/parts.py — 부품(파트) 재고 및 사용이력 API
 - 파트 수량 강제 수정(ADMIN 승인 워크플로우 연동)을 지원합니다.
 """
 
-from datetime import date
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from datetime import date, datetime, timezone
+from urllib.parse import quote
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import crud, models, schemas
 from app.core.deps import get_db, get_current_user, require_admin
 from app.schemas.common import ResponseEnvelope, MetaSchema
+from app.core.config import settings
+from app.services import mailer, part_report
 from app.services.audit import log_action
 from app.services.notifier import notify_approval_requested
 from app.services.po_link import normalize_po
 
 router = APIRouter()
+
+# 목록 정렬 허용 열 (화면 열 key → DB 컬럼). 그 밖의 값은 무시하고 기본 정렬
+PART_SORT_FIELDS = {
+    "category": models.PartInventory.category,
+    "model": models.PartInventory.model,
+    "part_number": models.PartInventory.part_number,
+    "qty": models.PartInventory.qty,
+    "status": models.PartInventory.status,
+    "location": models.PartInventory.location,
+    "purchase_date": models.PartInventory.purchase_date,
+    "created_at": models.PartInventory.created_at,
+}
 
 
 @router.get("", response_model=ResponseEnvelope[list[schemas.part.PartInventoryOut]])
@@ -24,10 +40,12 @@ async def list_parts(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=1000),
     search: str | None = Query(None),
+    sort: str | None = Query(None, description="정렬 열: " + ", ".join(PART_SORT_FIELDS)),
+    order: str = Query("asc", pattern="^(asc|desc)$"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """파트 재고 목록 조회"""
+    """파트 재고 목록 조회 (sort 를 주면 해당 열 기준 정렬, 없으면 최근 등록순)"""
     skip = (page - 1) * limit
     
     query = select(models.PartInventory).where(models.PartInventory.is_deleted == False)
@@ -43,7 +61,14 @@ async def list_parts(
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)
         
-    query = query.order_by(models.PartInventory.created_at.desc()).offset(skip).limit(limit)
+    sort_col = PART_SORT_FIELDS.get(sort or "")
+    if sort_col is not None:
+        primary = sort_col.desc() if order == "desc" else sort_col.asc()
+        # 같은 값끼리는 모델명 → id 순으로 고정해서 페이지를 넘겨도 순서가 흔들리지 않게 한다
+        query = query.order_by(primary.nulls_last(), models.PartInventory.model.asc(), models.PartInventory.id.asc())
+    else:
+        query = query.order_by(models.PartInventory.created_at.desc(), models.PartInventory.id.desc())
+    query = query.offset(skip).limit(limit)
     
     result = await db.execute(query)
     parts = result.scalars().all()
@@ -100,6 +125,70 @@ async def list_part_categories(
     )
     categories = sorted({c for c in result.scalars().all() if c})
     return ResponseEnvelope(data=categories)
+
+
+# ─── 파트 재고 보고서 (xlsx) ──────────────────────────────────────────────────
+
+@router.get("/report/xlsx")
+async def download_part_report(
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """현재 파트 재고 보고서 엑셀 다운로드 (분기 메일 첨부와 같은 파일)"""
+    now = datetime.now(timezone.utc)
+    content = part_report.build_xlsx(await part_report.load_parts(db), now)
+    filename = part_report.report_filename(now)
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"},
+    )
+
+
+@router.get("/report/status")
+async def part_report_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    """분기 보고 메일 설정·다음 발송 예정·최근 발송 기록 (관리자)"""
+    recent = (await db.execute(
+        select(models.ReportDispatch)
+        .where(models.ReportDispatch.kind == part_report.KIND)
+        .order_by(models.ReportDispatch.id.desc())
+        .limit(5)
+    )).scalars().all()
+    return ResponseEnvelope(data={
+        "enabled": settings.PART_REPORT_ENABLED,
+        "smtp_configured": mailer.is_configured(),
+        "recipients": mailer.parse_recipients(settings.PART_REPORT_TO),
+        "next_scheduled_at": part_report.next_scheduled(datetime.now(timezone.utc)).isoformat(),
+        "recent": [{
+            "period_key": d.period_key, "status": d.status, "attempts": d.attempts,
+            "item_count": d.item_count, "error": d.error,
+            "sent_at": d.sent_at.isoformat() if d.sent_at else None,
+            "created_at": d.created_at.isoformat() if d.created_at else None,
+        } for d in recent],
+    })
+
+
+@router.post("/report/send")
+async def send_part_report_now(
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    """파트 재고 보고 메일 지금 발송 (관리자, 테스트·임시 보고용)"""
+    if not mailer.is_configured():
+        raise HTTPException(status_code=400, detail="메일 서버(SMTP) 설정이 없습니다. Portainer 환경변수를 확인하세요.")
+    try:
+        d = await part_report.send_now(db)
+    except Exception as e:  # noqa: BLE001 — SMTP 오류 내용을 관리자에게 보여준다
+        raise HTTPException(status_code=502, detail=f"메일 발송 실패: {e}"[:500])
+    await log_action(
+        db, user_id=current_user.id, action="SEND", resource_type="PART_REPORT", resource_id=d.id,
+        after={"period_key": d.period_key, "recipients": d.recipients, "item_count": d.item_count},
+    )
+    return ResponseEnvelope(data={"period_key": d.period_key, "item_count": d.item_count,
+                                  "recipients": mailer.parse_recipients(d.recipients)})
 
 
 @router.get("/usage-history", response_model=ResponseEnvelope[list[schemas.part.PartUsageHistoryOut]])

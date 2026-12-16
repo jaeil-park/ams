@@ -46,6 +46,18 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://192.168.0.22}
       DELL_API_CLIENT_ID: ${DELL_API_CLIENT_ID:-}
       DELL_API_CLIENT_SECRET: ${DELL_API_CLIENT_SECRET:-}
+      # 회사 메일 서버(SMTP) — 분기 파트 재고 보고 메일. SMTP_HOST 를 비우면 메일 기능 꺼짐.
+      # 계정·비밀번호는 Portainer 환경변수로만 넣는다. 저장소 커밋 금지.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      PART_REPORT_ENABLED: ${PART_REPORT_ENABLED:-true}
+      PART_REPORT_TO: ${PART_REPORT_TO:-support@ezenuri.com}
+      PART_REPORT_HOUR: ${PART_REPORT_HOUR:-9}
+      TZ: Asia/Seoul
       # 이력 검색 서버 연동 토큰 (32자 이상, 비우면 연동 API 꺼짐) — 값은 Portainer 환경변수로만 넣는다
       INTEGRATION_TOKEN: ${INTEGRATION_TOKEN:-}
       # NAS 납품문서 폴더의 컨테이너 내부 경로 (아래 volumes 와 짝을 이룸)

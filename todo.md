@@ -356,3 +356,13 @@
 - [x] `/projects/{id}/part-usages` + 프로젝트 펼침/상세 '이 PO로 출고된 파트' (승인 대기 / 출고 완료)
 - [x] 불출 화면 안내 문구, 사용설명서 'PO 없이 먼저 불출하기', 테스트 5건
 - [ ] (보류) 출고 이력에서 PO 번호 수정 — 번호 오타 대응
+
+## v2.1.0 — 분기 파트 재고 보고 메일 · 파트 목록 정렬 (2026-12-16)
+
+- [x] `mailer.py` — 회사 메일 서버(SMTP, starttls/ssl/none) 발송, 계정은 환경변수로만
+- [x] `part_report.py` — 품목별(구분·모델·파트넘버) 상태별 수량 xlsx 생성, 3·6·9·12월 마지막 금요일 09시 발송 스케줄러(backend lifespan)
+- [x] `report_dispatches` 테이블 (alembic `a9d4c2e8f1b3`) — 분기당 1회 발송 보장(worker 2개 중복 방지), 실패 재시도 30분 간격 최대 3회
+- [x] `/parts/report/xlsx`(다운로드) · `/parts/report/status` · `/parts/report/send`(관리자 수동 발송)
+- [x] 파트 재고 화면: 열 머리글 정렬(구분·모델명·파트넘버·수량·상태·보관 위치, 서버 정렬), 엑셀 다운로드, 재고 보고 메일 창
+- [x] 테스트 9건 (일정 계산, 집계·엑셀, 중복 방지, 재시도)
+- [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인
