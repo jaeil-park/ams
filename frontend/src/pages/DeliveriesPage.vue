@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between select-none">
       <div>
         <h1 class="text-xl font-bold text-slate-800">납품이력</h1>
-        <p class="text-xs text-slate-400 mt-1">납품 완료 장비 히스토리</p>
+        <p class="text-xs text-slate-400 mt-1">납품 완료 장비 히스토리 · 시리얼, 모델명, 상태를 누르면 프로젝트·워런티·스펙 상세를 볼 수 있습니다</p>
       </div>
     </div>
 
@@ -18,10 +18,23 @@
 
     <!-- Main Data Table -->
     <AppTable :columns="columns" :items="deliveredServers" :loading="loading" local-sort>
+      <template #serial_tag="{ item }">
+        <button type="button" class="font-mono font-semibold text-brand hover:underline" title="서버 상세 보기"
+                @click="detailId = item.id">{{ item.serial_tag }}</button>
+      </template>
+      <template #model="{ item }">
+        <button type="button" class="text-ink-2 hover:text-brand hover:underline" title="서버 상세 보기"
+                @click="detailId = item.id">{{ item.model }}</button>
+      </template>
       <template #status="{ item }">
-        <AppBadge :status="item.status" />
+        <button type="button" title="서버 상세 보기" @click="detailId = item.id">
+          <AppBadge :status="item.status" />
+        </button>
       </template>
     </AppTable>
+
+    <!-- 시리얼·모델·상태를 누르면 프로젝트, 워런티, 스펙, Dell 출고 구성을 한 번에 보여 준다 -->
+    <ServerDetailModal :server-id="detailId" @close="detailId = null" />
   </div>
 </template>
 
@@ -31,6 +44,9 @@ import api from '@/utils/api'
 import AppBadge from '@/components/common/AppBadge.vue'
 import AppTable from '@/components/common/AppTable.vue'
 import type { ColumnDefinition } from '@/components/common/AppTable.vue'
+import ServerDetailModal from '@/components/ServerDetailModal.vue'
+
+const detailId = ref<number | null>(null)
 
 const deliveredServers = ref<any[]>([])
 const totalDelivered = ref(0)

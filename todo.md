@@ -368,6 +368,15 @@
 - [x] 프로젝트 관리: 연도 드롭다운 (납품일정 기준, 없으면 등록일 / 기본 올해) — `/projects/years`, `year` 파라미터, 상태 탭 건수도 연도 반영
 - [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인
 
+## v2.2.1 — 운영 반영 후속 수정 · 정렬 · 서버 상세 (2026-12-16)
+
+- [x] 기동 시 `alembic upgrade head` 자동 실행 (report_dispatches 누락 500 해소)
+- [x] `/projects/docs-root` 422 (라우트 순서) 수정
+- [x] 재고 보고 수동 발송 실패 시 실제 SMTP 오류가 가려지던 문제 수정
+- [x] 전 메뉴 목록 열 정렬 (서버 정렬 7개 목록, 화면 정렬 4개 목록), 고객사·납품목록 정렬 무시 버그 수정
+- [x] 납품이력: 시리얼·모델·상태 클릭 시 서버 상세 (프로젝트·고객사·납품지·워런티·AMS 스펙·Dell 출고 구성)
+- [ ] Dell asset-components 실제 응답 확인 (키 권한 여부 포함)
+
 ## v2.2.0 — 관제형 UI 개편 1단계 · 다크/라이트 테마 (2026-12-16)
 
 - [x] 디자인 토큰(`--c-*`) + Tailwind 토큰 색(bg·surface·line·ink·brand), 다크 기본 · 라이트 전환(헤더 버튼, localStorage 기억)

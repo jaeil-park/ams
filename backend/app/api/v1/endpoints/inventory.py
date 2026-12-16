@@ -13,6 +13,7 @@ from app import crud, models, schemas
 from app.core.deps import get_db, get_current_user
 from app.schemas.common import ResponseEnvelope, MetaSchema
 from app.services.audit import log_action
+from app.services import dell_config
 
 router = APIRouter()
 
@@ -225,6 +226,67 @@ async def get_inventory_status_counts(
             counts[row_status] = int(row_count or 0)
     counts["TOTAL"] = sum(counts[s] for s in SERVER_STATUSES)
     return ResponseEnvelope(data=counts)
+
+
+@router.get("/{id}/overview", response_model=ResponseEnvelope[dict])
+async def get_inventory_overview(
+    id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """서버 상세 팝업용: 장비 스펙 + 소속 프로젝트·고객사 + 납품지 + 워런티를 한 번에 돌려준다."""
+    server = await crud.server_inventory.get(db, id=id)
+    if not server or server.is_deleted:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="해당 서버를 찾을 수 없습니다.")
+
+    project = customer = None
+    if server.project_id:
+        p = await db.get(models.Project, server.project_id)
+        if p and not p.is_deleted:
+            c = await db.get(models.Customer, p.customer_id) if p.customer_id else None
+            project = {"id": p.id, "po_number": p.po_number, "name": p.name, "status": p.status,
+                       "scheduled_date": p.scheduled_date, "manager": p.manager, "phone": p.phone,
+                       "location": p.location}
+            customer = {"id": c.id, "name": c.name} if c else None
+
+    address = None
+    if server.address_id:
+        a = await db.get(models.Address, server.address_id)
+        if a:
+            address = {"location": a.location, "address": a.address, "memo": a.memo}
+
+    w = (await db.execute(
+        select(models.Warranty).where(models.Warranty.server_id == server.id)
+        .order_by(models.Warranty.end_date.desc()).limit(1)
+    )).scalar_one_or_none()
+    warranty = None
+    if w:
+        warranty = {"start_date": w.start_date, "end_date": w.end_date, "service_level": w.service_level,
+                    "source": w.source, "ship_date": (w.detail or {}).get("ship_date"),
+                    "last_synced": w.last_synced}
+
+    is_dell = "DELL" in (server.vendor or "").upper() or "POWEREDGE" in (server.model or "").upper()
+    return ResponseEnvelope(data={
+        "server": schemas.inventory.ServerInventoryOut.model_validate(server).model_dump(),
+        "project": project, "customer": customer, "address": address, "warranty": warranty,
+        "is_dell": is_dell,
+    })
+
+
+@router.get("/{id}/dell-config", response_model=ResponseEnvelope[dict])
+async def get_inventory_dell_config(
+    id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Dell 출고 구성(구성품 목록)을 TechDirect API 에서 가져온다. 실패하면 안내 메시지를 data.error 로."""
+    server = await crud.server_inventory.get(db, id=id)
+    if not server or server.is_deleted:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="해당 서버를 찾을 수 없습니다.")
+    try:
+        return ResponseEnvelope(data=await dell_config.fetch_config(server.serial_tag))
+    except dell_config.DellConfigError as e:
+        return ResponseEnvelope(data={"error": str(e)})
 
 
 @router.get("/{id}", response_model=ResponseEnvelope[schemas.inventory.ServerInventoryOut])

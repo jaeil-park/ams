@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     DELL_API_CLIENT_SECRET: str = ""
     DELL_API_TOKEN_URL: str = "https://apigtwb2c.us.dell.com/auth/oauth/v2/token"
     DELL_API_WARRANTY_URL: str = "https://apigtwb2c.us.dell.com/PROD/sbil/eapi/v5/asset-entitlements"
+    # 출고 당시 구성품 목록 (서버 상세의 'Dell 출고 구성'). 키에 권한이 없으면 화면에 안내만 한다.
+    DELL_API_COMPONENTS_URL: str = "https://apigtwb2c.us.dell.com/PROD/sbil/eapi/v5/asset-components"
 
     # ─── 메일 발송 (회사 메일 서버 SMTP) ─────────
     # SMTP_HOST 가 비어 있으면 메일 기능 전체가 꺼진다. 계정·비밀번호는 Portainer 환경변수로만 넣는다 (.env 커밋 금지)
