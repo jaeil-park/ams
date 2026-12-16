@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen w-screen flex bg-slate-50 overflow-hidden font-sans">
+  <div class="h-screen w-screen flex overflow-hidden font-sans text-ink" style="background: var(--page-bg)">
     <!-- Sidebar Left -->
     <AppSidebar />
 
@@ -9,7 +9,7 @@
       <AppHeader />
 
       <!-- Center Main Content -->
-      <main class="flex-1 overflow-y-auto p-6 min-h-0">
+      <main class="flex-1 overflow-y-auto px-6 py-5 min-h-0">
         <RouterView />
       </main>
     </div>
@@ -21,7 +21,7 @@
           v-for="toast in uiStore.toasts"
           :key="toast.id"
           :class="[
-            'p-4 rounded-lg shadow-lg border text-sm font-semibold flex items-center justify-between transition-all duration-300',
+            'p-4 rounded-lg shadow-2xl border text-sm font-semibold flex items-center justify-between transition-all duration-300 backdrop-blur',
             toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : '',
             toast.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : '',
             toast.type === 'warning' ? 'bg-amber-50 border-amber-200 text-amber-800' : ''

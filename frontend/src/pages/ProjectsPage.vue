@@ -672,6 +672,8 @@ function applyRouteQuery() {
     yearFilter.value = ''
   }
   if (typeof q.year === 'string') yearFilter.value = q.year
+  // 대시보드 '+ 프로젝트 등록' 버튼으로 들어오면 등록 창을 바로 연다
+  if (q.create === '1') setTimeout(openCreateModal, 0)
 }
 
 async function fetchProjects() {

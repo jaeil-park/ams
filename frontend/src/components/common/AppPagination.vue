@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-3 sm:px-6 mt-4">
+  <div class="panel flex items-center justify-between px-4 py-2.5 sm:px-5 mt-3">
     <div class="flex flex-1 justify-between sm:hidden">
       <AppButton
         variant="secondary"
@@ -19,17 +19,17 @@
     
     <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
       <div class="flex items-center gap-3">
-        <p class="text-xs text-slate-500">
-          총 <span class="font-medium text-slate-700">{{ totalItems }}</span>개 중
-          <span class="font-medium text-slate-700">{{ startRange }}</span> -
-          <span class="font-medium text-slate-700">{{ endRange }}</span> 표시
+        <p class="text-xs text-ink-3">
+          총 <span class="font-semibold text-ink num">{{ totalItems }}</span>개 중
+          <span class="font-semibold text-ink num">{{ startRange }}</span> -
+          <span class="font-semibold text-ink num">{{ endRange }}</span> 표시
         </p>
         <!-- 페이지당 표시 건수 -->
         <div class="flex items-center gap-1.5">
-          <label class="text-xs text-slate-400 font-semibold select-none">표시 건수:</label>
+          <label class="text-xs text-ink-4 font-semibold select-none">표시 건수:</label>
           <select
             :value="limit"
-            class="text-xs font-semibold bg-white border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            class="text-xs font-semibold bg-surface-2 text-ink border border-line-2 rounded-md px-2 py-1 focus:outline-none focus:ring-1 focus:ring-brand/40"
             @change="changeLimit($event)"
           >
             <option v-for="opt in pageSizeOptions" :key="opt.value" :value="opt.value">
@@ -39,11 +39,11 @@
         </div>
       </div>
       <div>
-        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+        <nav class="isolate inline-flex gap-1" aria-label="Pagination">
           <!-- Previous Button -->
           <button
             :disabled="currentPage <= 1"
-            class="relative inline-flex items-center rounded-l-md px-2 py-2 text-slate-400 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="relative inline-flex items-center rounded-md px-2 py-1.5 text-ink-3 ring-1 ring-inset ring-line hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
             @click="changePage(currentPage - 1)"
           >
             <span class="sr-only">Previous</span>
@@ -59,8 +59,8 @@
             :aria-current="currentPage === page ? 'page' : undefined"
             :class="[
               currentPage === page 
-                ? 'relative z-10 inline-flex items-center bg-blue-600 px-3 py-2 text-xs font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600'
-                : 'relative inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-900 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus:z-20 focus:outline-offset-0'
+                ? 'relative z-10 inline-flex items-center rounded-md bg-brand/15 px-3 py-1.5 text-xs font-bold text-brand ring-1 ring-inset ring-brand/40 num'
+                : 'relative inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold text-ink-2 ring-1 ring-inset ring-line hover:bg-hover num'
             ]"
             @click="changePage(page)"
           >
@@ -70,7 +70,7 @@
           <!-- Next Button -->
           <button
             :disabled="currentPage >= totalPages"
-            class="relative inline-flex items-center rounded-r-md px-2 py-2 text-slate-400 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="relative inline-flex items-center rounded-md px-2 py-1.5 text-ink-3 ring-1 ring-inset ring-line hover:bg-hover focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
             @click="changePage(currentPage + 1)"
           >
             <span class="sr-only">Next</span>

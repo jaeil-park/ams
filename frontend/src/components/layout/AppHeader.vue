@@ -1,10 +1,11 @@
 <template>
-  <header class="h-[55px] px-6 bg-white border-b border-slate-200 flex items-center justify-between z-10 shadow-sm shrink-0">
+  <header class="h-[58px] px-5 bg-surface/80 dark:bg-bg/70 backdrop-blur border-b border-line flex items-center justify-between gap-4 z-10 shrink-0">
     <div class="flex items-center gap-4">
       <!-- Toggle Sidebar Button -->
       <button
         type="button"
-        class="text-slate-500 hover:text-slate-700 focus:outline-none transition-colors"
+        class="h-8 w-8 grid place-items-center rounded-md text-ink-3 hover:text-ink hover:bg-hover focus:outline-none transition-colors"
+        title="메뉴 접기/펼치기"
         @click="uiStore.toggleSidebar"
       >
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -13,31 +14,33 @@
       </button>
 
       <!-- Breadcrumbs -->
-      <div class="flex items-center gap-2 text-sm font-semibold text-slate-500 select-none whitespace-nowrap shrink-0">
+      <div class="flex items-center gap-2 text-[13px] text-ink-4 select-none whitespace-nowrap shrink-0">
         <span>AMS</span>
         <span>/</span>
-        <span class="text-slate-900 capitalize">{{ currentPageLabel }}</span>
+        <span class="font-bold text-ink">{{ currentPageLabel }}</span>
       </div>
     </div>
 
     <!-- Header Actions -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 min-w-0">
       <!-- 전역 검색바 -->
       <div class="relative" ref="searchWrapperEl">
-        <div class="flex items-center border border-slate-200 rounded-lg bg-slate-50 px-3 py-1.5 gap-2 w-64 focus-within:border-blue-400 focus-within:bg-white transition-all">
-          <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div class="flex items-center border border-line rounded-lg bg-surface-2 px-3 py-1.5 gap-2 w-72 xl:w-80 focus-within:border-brand/60 focus-within:ring-2 focus-within:ring-brand/15 transition-all">
+          <svg class="h-3.5 w-3.5 text-ink-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
+            ref="searchInputEl"
             v-model="searchQuery"
             type="text"
-            placeholder="S/N, 고객사, 모델명 검색..."
-            class="bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:outline-none w-full"
+            placeholder="S/N, 고객사, PO, 모델명 검색"
+            class="bg-transparent text-[13px] text-ink placeholder:text-ink-4 focus:outline-none w-full"
             @input="onSearchInput"
             @focus="showDropdown = !!searchQuery && hasResults"
             @keydown.escape="closeSearch"
           />
-          <button v-if="searchQuery" type="button" @click="clearSearch" class="text-slate-400 hover:text-slate-600">
+          <span v-if="!searchQuery" class="hidden lg:inline num text-[10px] text-ink-4 border border-line-2 rounded px-1.5 py-px shrink-0">Ctrl K</span>
+          <button v-if="searchQuery" type="button" @click="clearSearch" class="text-ink-4 hover:text-ink">
             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -47,7 +50,7 @@
         <!-- 검색 결과 드롭다운 -->
         <div
           v-if="showDropdown && hasResults"
-          class="absolute top-full left-0 mt-1.5 w-96 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden"
+          class="absolute top-full left-0 mt-1.5 w-96 bg-surface border border-line rounded-xl shadow-2xl z-50 overflow-hidden"
         >
           <div v-if="searchLoading" class="px-4 py-4 text-center text-sm text-slate-400">
             검색 중...
@@ -129,17 +132,41 @@
         </div>
       </div>
 
-      <!-- System OK badge -->
-      <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 rounded-full border border-emerald-200">
-        <span class="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-ping"></span>
-        <span class="text-3xs font-bold text-emerald-700 tracking-wider">SYSTEM OK</span>
+      <!-- 시스템 상태 표시등 (DB · Dell API · HPE 작업자 · 메일) -->
+      <div class="hidden lg:flex items-center gap-1.5">
+        <div
+          v-for="h in health"
+          :key="h.key"
+          :title="h.message"
+          class="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-ink-3 whitespace-nowrap"
+        >
+          <span :class="['h-[7px] w-[7px] rounded-full', healthDot(h.state)]"></span>
+          {{ h.label }}
+        </div>
+        <div v-if="!health.length" class="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink-4">
+          <span class="h-[7px] w-[7px] rounded-full bg-ink-4"></span>상태 확인 중
+        </div>
       </div>
+
+      <!-- 시계 -->
+      <div class="hidden xl:block num text-[12px] text-ink-3 pl-3 border-l border-line whitespace-nowrap">{{ clock }}</div>
+
+      <!-- 테마 전환 -->
+      <button
+        type="button"
+        class="h-8 w-8 grid place-items-center rounded-md text-ink-3 hover:text-ink hover:bg-hover transition-colors"
+        :title="themeStore.theme === 'dark' ? '라이트 테마로 전환' : '다크 테마로 전환'"
+        @click="themeStore.toggle"
+      >
+        <svg v-if="themeStore.theme === 'dark'" class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="4" stroke-width="2" /><path stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
+        <svg v-else class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+      </button>
 
       <!-- 승인 대기 알림 (ADMIN only) -->
       <div v-if="authStore.isAdmin" class="relative">
         <button
           type="button"
-          class="relative p-1.5 text-slate-500 hover:text-slate-700 focus:outline-none transition-colors"
+          class="relative h-8 w-8 grid place-items-center rounded-md text-ink-3 hover:text-ink hover:bg-hover focus:outline-none transition-colors"
           @click="goToApprovals"
           title="승인 대기 알림"
         >
@@ -159,7 +186,7 @@
       <!-- User avatar & Profile dropdown trigger -->
       <div class="relative">
         <div class="flex items-center gap-2 cursor-pointer" @click="toggleProfileMenu">
-          <div class="h-8 w-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-inner">
+          <div class="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-white flex items-center justify-center font-bold text-xs shadow-inner">
             {{ userInitial }}
           </div>
           <div class="hidden md:block text-left">
@@ -175,7 +202,7 @@
         <!-- Profile Dropdown Menu -->
         <div
           v-if="isProfileMenuOpen"
-          class="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-md shadow-lg py-1 z-30"
+          class="absolute right-0 mt-2 w-48 bg-surface border border-line rounded-lg shadow-2xl py-1 z-30"
         >
           <button
             type="button"
@@ -198,12 +225,56 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
+import { useThemeStore } from '@/stores/theme'
 import api from '@/utils/api'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const uiStore = useUiStore()
+const themeStore = useThemeStore()
+
+// ─── 시스템 상태 표시등 ─────────────────────────────────
+interface HealthItem { key: string; label: string; state: 'OK' | 'WARN' | 'ERROR' | 'OFF'; message: string }
+const health = ref<HealthItem[]>([])
+let healthTimer: ReturnType<typeof setInterval> | null = null
+
+async function fetchHealth() {
+  try {
+    const res = await api.get('/dashboard/health')
+    health.value = [{ key: 'API', label: 'API', state: 'OK', message: '백엔드 응답 정상' }, ...(res.data.data?.items || [])]
+  } catch {
+    health.value = [{ key: 'API', label: 'API', state: 'ERROR', message: '백엔드 응답 없음' }]
+  }
+}
+
+function healthDot(state: string) {
+  switch (state) {
+    case 'OK': return 'bg-emerald-500 shadow-[0_0_8px_rgb(34_197_94)]'
+    case 'WARN': return 'bg-amber-500 shadow-[0_0_8px_rgb(245_158_11)]'
+    case 'ERROR': return 'bg-rose-500 shadow-[0_0_8px_rgb(239_68_68)] animate-pulse'
+    default: return 'bg-slate-500'
+  }
+}
+
+// ─── 시계 ───────────────────────────────────────────────
+const clock = ref('')
+let clockTimer: ReturnType<typeof setInterval> | null = null
+function tick() {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()]
+  clock.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} (${wd}) ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+// ─── Ctrl+K 검색 ────────────────────────────────────────
+const searchInputEl = ref<HTMLInputElement | null>(null)
+function onHotkey(e: KeyboardEvent) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault()
+    searchInputEl.value?.focus()
+  }
+}
 
 const isProfileMenuOpen = ref(false)
 
@@ -324,6 +395,11 @@ function handleLogout() {
 
 onMounted(() => {
   document.addEventListener('click', onOutsideClick)
+  document.addEventListener('keydown', onHotkey)
+  tick()
+  clockTimer = setInterval(tick, 15000)
+  fetchHealth()
+  healthTimer = setInterval(fetchHealth, 60000)
   if (authStore.isAdmin) {
     fetchPendingCount()
     pendingPollTimer = setInterval(fetchPendingCount, 30000)
@@ -332,6 +408,9 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('click', onOutsideClick)
+  document.removeEventListener('keydown', onHotkey)
+  if (clockTimer) clearInterval(clockTimer)
+  if (healthTimer) clearInterval(healthTimer)
   if (pendingPollTimer) clearInterval(pendingPollTimer)
   if (searchDebounce) clearTimeout(searchDebounce)
 })

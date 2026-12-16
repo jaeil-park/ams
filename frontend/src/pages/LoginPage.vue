@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
+  <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans" style="background: radial-gradient(900px 500px at 50% 0%, rgb(34 211 238 / .12), transparent 60%), radial-gradient(800px 500px at 50% 110%, rgb(59 130 246 / .10), transparent 60%), #070b14">
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
       <!-- Logo banner -->
-      <div class="mx-auto w-fit bg-white px-3 py-2 flex items-center justify-center">
+      <div class="mx-auto w-fit !bg-white rounded-xl px-4 py-2.5 flex items-center justify-center shadow-[0_0_40px_rgb(34_211_238/.25)]">
         <img src="@/assets/logo.png" alt="Ezenuri Logo" class="h-10 object-contain" />
       </div>
       <h2 class="mt-6 text-center text-xl font-bold tracking-tight text-white select-none">
@@ -14,7 +14,7 @@
     </div>
 
     <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-      <div class="bg-slate-800 py-8 px-4 shadow-xl border border-slate-700 rounded-lg sm:px-10">
+      <div class="bg-slate-800/60 backdrop-blur py-8 px-4 shadow-2xl border border-slate-700/70 rounded-2xl sm:px-10">
         <form class="space-y-6" @submit.prevent="handleLogin">
           <!-- Error alert -->
           <div v-if="error" class="bg-rose-900/50 border border-rose-500/50 text-rose-200 text-xs px-4 py-2.5 rounded-md">

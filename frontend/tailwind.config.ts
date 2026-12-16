@@ -1,6 +1,9 @@
 import type { Config } from 'tailwindcss'
 
+const token = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`
+
 export default {
+  darkMode: 'class',
   content: [
     './index.html',
     './src/**/*.{vue,js,ts,jsx,tsx}',
@@ -8,6 +11,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        // 테마 토큰 (main.css 의 --c-* , 다크/라이트에 따라 바뀜)
+        bg: token('bg'),
+        surface: { DEFAULT: token('surface'), 2: token('surface-2'), 3: token('surface-3') },
+        line: { DEFAULT: token('line'), 2: token('line-2') },
+        ink: { DEFAULT: token('ink'), 2: token('ink-2'), 3: token('ink-3'), 4: token('ink-4') },
+        brand: { DEFAULT: token('accent'), 2: token('accent-2'), on: token('on-accent') },
+        hover: token('hover'),
+        side: token('side'),
         sidebar: '#0F172A',
         accent: '#2563EB',
         // Status colors
@@ -20,7 +31,8 @@ export default {
         'status-part': '#8B5CF6',      // violet — 파트
       },
       fontFamily: {
-        sans: ['Inter', 'Pretendard', 'system-ui', 'sans-serif'],
+        sans: ['Noto Sans KR', 'Pretendard', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
     },
   },

@@ -1,42 +1,75 @@
-/* ─── Google Fonts ─────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* ─── Fonts ───────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── CSS Custom Properties (Design Tokens) ──── */
+/* ─── Design Tokens ──────────────────────────────
+ * 색은 'R G B' 숫자로 두어 Tailwind 에서 투명도(bg-surface/80)를 쓸 수 있게 한다.
+ * 라이트가 :root, 다크가 html.dark. 테마 전환은 stores/theme.ts 가 html 에 dark 클래스를 붙였다 뗀다.
+ */
 :root {
-  /* Background */
-  --bg-base: #F8FAFC;
-  --bg-card: #FFFFFF;
-  --bg-sidebar: #0F172A;
+  --c-bg: 241 244 249;
+  --c-surface: 255 255 255;
+  --c-surface-2: 248 250 252;
+  --c-surface-3: 241 245 249;
+  --c-hover: 241 245 249;
+  --c-line: 226 232 240;
+  --c-line-2: 203 213 225;
+  --c-ink: 15 23 42;
+  --c-ink-2: 51 65 85;
+  --c-ink-3: 100 116 139;
+  --c-ink-4: 148 163 184;
+  --c-accent: 8 145 178;
+  --c-accent-2: 37 99 235;
+  --c-on-accent: 255 255 255;
+  --c-side: 255 255 255;
+  --glow: 0 0 0 transparent;
+  --panel-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 4px 16px -8px rgb(15 23 42 / .08);
+  --page-bg: radial-gradient(1200px 600px at 75% -10%, rgb(8 145 178 / .06), transparent 60%), rgb(var(--c-bg));
 
-  /* Border */
-  --border: #E2E8F0;
-
-  /* Text */
-  --text-main: #0F172A;
-  --text-mute: #64748B;
-  --text-light: #94A3B8;
-
-  /* Accent */
-  --accent: #2563EB;
+  /* 이전 변수 (기존 코드 호환) */
+  --bg-base: rgb(var(--c-bg));
+  --bg-card: rgb(var(--c-surface));
+  --border: rgb(var(--c-line));
+  --text-main: rgb(var(--c-ink));
+  --text-mute: rgb(var(--c-ink-3));
+  --text-light: rgb(var(--c-ink-4));
+  --accent: rgb(var(--c-accent-2));
   --accent-hover: #1D4ED8;
-
-  /* Spacing */
   --sidebar-width: 240px;
-  --header-height: 55px;
-
-  /* Radius */
+  --header-height: 58px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-
-  /* Shadow */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --c-bg: 7 11 20;
+  --c-surface: 15 23 41;
+  --c-surface-2: 19 29 51;
+  --c-surface-3: 27 39 64;
+  --c-hover: 30 41 66;
+  --c-line: 30 41 62;
+  --c-line-2: 51 65 94;
+  --c-ink: 226 232 240;
+  --c-ink-2: 203 213 225;
+  --c-ink-3: 148 163 184;
+  --c-ink-4: 100 116 139;
+  --c-accent: 34 211 238;
+  --c-accent-2: 59 130 246;
+  --c-on-accent: 3 19 28;
+  --c-side: 10 16 32;
+  --glow: 0 0 14px rgb(34 211 238 / .55);
+  --panel-shadow: 0 1px 0 rgb(255 255 255 / .02) inset, 0 8px 24px -12px rgb(0 0 0 / .6);
+  --page-bg: radial-gradient(1200px 600px at 70% -10%, rgb(34 211 238 / .07), transparent 60%),
+             radial-gradient(900px 500px at 10% 110%, rgb(59 130 246 / .06), transparent 60%),
+             rgb(var(--c-bg));
 }
 
 /* ─── Base Styles ─────────────────────────────── */
@@ -56,9 +89,9 @@
   }
 
   body {
-    font-family: 'Inter', 'Pretendard', system-ui, sans-serif;
-    color: var(--text-main);
-    background-color: var(--bg-base);
+    font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;
+    color: rgb(var(--c-ink));
+    background: var(--page-bg);
     line-height: 1.5;
   }
 
@@ -73,12 +106,17 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: rgb(var(--c-line-2));
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+    background: rgb(var(--c-ink-4));
+  }
+
+  html.dark select option {
+    background-color: rgb(var(--c-surface));
+    color: rgb(var(--c-ink));
   }
 }
 
@@ -119,4 +157,90 @@
            focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent
            disabled:bg-gray-50 disabled:text-gray-500;
   }
+}
+
+/* ─── 관제 화면 공통 컴포넌트 ─────────────────── */
+@layer components {
+  /* 패널: 대시보드 카드, 표, 필터 영역 */
+  .panel {
+    @apply rounded-xl border border-line bg-surface;
+    box-shadow: var(--panel-shadow);
+  }
+  html.dark .panel {
+    background: linear-gradient(180deg, rgb(var(--c-surface-2) / .9), rgb(var(--c-surface) / .9));
+  }
+  .panel-title {
+    @apply flex items-center gap-2 text-[13px] font-bold text-ink;
+  }
+  .panel-sub {
+    @apply text-[11px] font-normal text-ink-4;
+  }
+  .num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-title {
+    @apply text-xl font-extrabold tracking-tight text-ink;
+  }
+  .page-desc {
+    @apply mt-1 text-xs text-ink-4;
+  }
+}
+
+/* 다크 테마 보정(theme-dark-remap.css)은 main.ts 에서 이 파일 다음에 불러온다 */
+
+/* 사이드바 선택 메뉴: 왼쪽 발광 막대 + 그라데이션 */
+.nav-active {
+  background: linear-gradient(90deg, rgb(var(--c-accent) / .16), rgb(var(--c-accent) / 0));
+}
+.nav-active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: rgb(var(--c-accent));
+  box-shadow: var(--glow);
+}
+.nav-active > span:first-child { color: rgb(var(--c-accent)); }
+
+/* 주 버튼: 다크는 시안 발광, 라이트는 블루 */
+.btn-accent {
+  color: #fff;
+  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+  box-shadow: 0 4px 14px -6px rgb(37 99 235 / .7);
+}
+.btn-accent:hover { filter: brightness(1.08); }
+html.dark .btn-accent {
+  color: rgb(var(--c-on-accent));
+  background: linear-gradient(180deg, #22d3ee, #0ea5c6);
+  box-shadow: 0 4px 18px -6px rgb(34 211 238 / .7);
+}
+
+/* 심각도 칩 (이벤트·워런티) */
+.sev {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sev-hi { background: rgb(239 68 68 / .14); color: #dc2626; }
+.sev-av { background: rgb(245 158 11 / .16); color: #b45309; }
+.sev-in { background: rgb(59 130 246 / .14); color: #1d4ed8; }
+.sev-ok { background: rgb(34 197 94 / .14); color: #15803d; }
+html.dark .sev-hi { color: #fca5a5; }
+html.dark .sev-av { color: #fcd34d; }
+html.dark .sev-in { color: #93c5fd; }
+html.dark .sev-ok { color: #86efac; }
+
+/* 다크 테마: 배경색을 따로 주지 않은 입력칸이 브라우저 기본 회색으로 보이지 않게 (우선순위 0 → 화면별 클래스가 이김) */
+:where(html.dark) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select) {
+  background-color: rgb(var(--c-surface-2));
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line-2));
 }

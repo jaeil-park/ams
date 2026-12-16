@@ -5,6 +5,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ezenuri AMS ERP</title>
+    <script>
+      // 첫 화면 깜빡임 방지: 저장된 테마(기본 다크)를 Vue 가 뜨기 전에 적용한다
+      if (localStorage.getItem('ams-theme') !== 'light') document.documentElement.classList.add('dark')
+    </script>
   </head>
   <body>
     <div id="app"></div>

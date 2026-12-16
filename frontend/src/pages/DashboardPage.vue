@@ -1,357 +1,451 @@
 <template>
-  <div class="space-y-6 font-sans">
-    <!-- Header Page Banner -->
-    <div class="flex items-center justify-between select-none">
+  <div class="space-y-4">
+    <!-- Title -->
+    <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-slate-800">종합 대시보드</h1>
-        <p class="text-xs text-slate-400 mt-1">실시간 자산 및 납품 정보 요약</p>
+        <h1 class="page-title">운영 현황</h1>
+        <p class="page-desc">
+          서버·파트·프로젝트·워런티를 한 화면에서 감시합니다 · 60초마다 자동 새로고침
+          <span v-if="updatedAt" class="num ml-1">(마지막 {{ updatedAt }})</span>
+        </p>
       </div>
-      <div class="text-xs text-slate-400 font-semibold bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
-        기준일시: {{ nowString }}
-      </div>
-    </div>
-
-    <!-- 1. KPI Cards Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Card 1: In Stock -->
-      <div 
-        class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-500 transition-all"
-        @click="goTo('inventory', { status: 'IN_STOCK' })"
-      >
-        <div>
-          <p class="text-4xs font-bold text-slate-400 uppercase tracking-wider">가용 재고 (서버)</p>
-          <h3 class="text-2xl font-bold text-slate-800 mt-1">{{ kpi.in_stock_servers }} 대</h3>
+      <div class="flex items-center gap-2">
+        <div class="flex rounded-lg border border-line bg-surface p-[3px]">
+          <button
+            v-for="y in yearChoices" :key="y" type="button"
+            :class="[
+              'rounded-md px-3 py-1 text-xs font-semibold transition-colors num',
+              year === y ? 'bg-surface-3 text-ink ring-1 ring-inset ring-line-2' : 'text-ink-3 hover:text-ink'
+            ]"
+            @click="setYear(y)"
+          >{{ y }}년</button>
         </div>
-        <div class="h-10 w-10 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Card 2: WAITING projects -->
-      <div 
-        class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-500 transition-all"
-        @click="goTo('projects', { status: 'WAITING' })"
-      >
-        <div>
-          <p class="text-4xs font-bold text-slate-400 uppercase tracking-wider">대기 중 프로젝트</p>
-          <h3 class="text-2xl font-bold text-slate-800 mt-1">{{ kpi.waiting_projects }} 건</h3>
-        </div>
-        <div class="h-10 w-10 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Card 3: IN_PROGRESS projects -->
-      <div 
-        class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-500 transition-all"
-        @click="goTo('projects', { status: 'IN_PROGRESS' })"
-      >
-        <div>
-          <p class="text-4xs font-bold text-slate-400 uppercase tracking-wider">진행 중 프로젝트</p>
-          <h3 class="text-2xl font-bold text-slate-800 mt-1">{{ kpi.in_progress_projects }} 건</h3>
-        </div>
-        <div class="h-10 w-10 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Card 4: COMPLETED projects -->
-      <div 
-        class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-blue-500 transition-all"
-        @click="goTo('projects', { status: 'COMPLETED' })"
-      >
-        <div>
-          <p class="text-4xs font-bold text-slate-400 uppercase tracking-wider">납품 완료 프로젝트</p>
-          <h3 class="text-2xl font-bold text-slate-800 mt-1">{{ kpi.completed_projects }} 건</h3>
-        </div>
-        <div class="h-10 w-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
+        <button
+          type="button"
+          class="h-8 w-8 grid place-items-center rounded-lg border border-line bg-surface text-ink-3 hover:text-ink"
+          title="지금 새로고침"
+          @click="refreshAll"
+        >
+          <svg :class="['h-4 w-4', loading ? 'animate-spin' : '']" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+        </button>
+        <AppButton class="text-xs py-1.5" @click="goTo('projects', { create: '1' })">+ 프로젝트 등록</AppButton>
       </div>
     </div>
 
-    <!-- 2. Charts Row -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Left Chart: Customer Delivery Stacked Chart -->
-      <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm lg:col-span-2 flex flex-col min-h-[320px]">
-        <h3 class="text-sm font-semibold text-slate-800 mb-4 select-none">고객사별 납품 현황 (서버 기준)</h3>
-        
-        <div v-if="customerDeliveries.length === 0" class="flex-1 flex items-center justify-center text-slate-400 text-xs select-none">
-          데이터가 존재하지 않습니다.
+    <!-- KPI -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <button
+        v-for="k in kpiTiles" :key="k.key" type="button"
+        class="panel kpi-tile group relative overflow-hidden p-4 text-left transition-transform hover:-translate-y-0.5"
+        :style="{ '--kc': k.color }"
+        @click="k.onClick && k.onClick()"
+      >
+        <div class="text-[11.5px] font-medium text-ink-3">{{ k.label }}</div>
+        <div class="mt-1.5 flex items-baseline gap-1">
+          <span class="num text-[30px] font-extrabold leading-none tracking-tight" :class="k.alert ? 'text-rose-400' : 'text-ink'">{{ fmt(k.value) }}</span>
+          <span class="text-xs text-ink-4">{{ k.unit }}</span>
         </div>
-        
-        <div v-else class="flex-1 space-y-4">
-          <div v-for="item in customerDeliveries" :key="item.customer" class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>{{ item.customer }}</span>
-              <span>총 {{ getDeliveryTotal(item.statuses) }} 대</span>
-            </div>
-            <!-- Custom Stacked Bar -->
-            <div class="h-5 w-full bg-slate-100 rounded overflow-hidden flex shadow-inner">
-              <div 
-                v-if="item.statuses.IN_STOCK"
-                :style="{ width: getPercentage(item.statuses.IN_STOCK, item.statuses) + '%' }" 
-                class="bg-emerald-500 hover:opacity-90 transition-opacity flex items-center justify-center text-3xs font-bold text-white"
-                title="재고"
-              >
-                {{ item.statuses.IN_STOCK }}
-              </div>
-              <div 
-                v-if="item.statuses.RESERVED"
-                :style="{ width: getPercentage(item.statuses.RESERVED, item.statuses) + '%' }" 
-                class="bg-amber-500 hover:opacity-90 transition-opacity flex items-center justify-center text-3xs font-bold text-white"
-                title="예약"
-              >
-                {{ item.statuses.RESERVED }}
-              </div>
-              <div 
-                v-if="item.statuses.DELIVERED"
-                :style="{ width: getPercentage(item.statuses.DELIVERED, item.statuses) + '%' }" 
-                class="bg-blue-500 hover:opacity-90 transition-opacity flex items-center justify-center text-3xs font-bold text-white"
-                title="납품완료"
-              >
-                {{ item.statuses.DELIVERED }}
-              </div>
-              <div 
-                v-if="item.statuses.RMA"
-                :style="{ width: getPercentage(item.statuses.RMA, item.statuses) + '%' }" 
-                class="bg-rose-500 hover:opacity-90 transition-opacity flex items-center justify-center text-3xs font-bold text-white"
-                title="RMA"
-              >
-                {{ item.statuses.RMA }}
-              </div>
-            </div>
+        <div class="mt-2 text-[11px] font-medium" :class="k.subClass || 'text-ink-4'">{{ k.sub }}</div>
+        <Sparkline v-if="k.spark" class="absolute right-3 bottom-3 opacity-90" :values="k.spark" :color="k.color" />
+      </button>
+    </div>
+
+    <!-- Row 2: 추이 · 서버 상태 · 워런티 -->
+    <div class="grid grid-cols-1 xl:grid-cols-[2.1fr_1fr_1fr] gap-3">
+      <div class="panel p-4">
+        <div class="panel-title">
+          월별 납품 추이 <span class="panel-sub">{{ year }}년 · 납품일정 기준</span>
+          <div class="ml-auto flex gap-3 text-[11px] font-medium text-ink-3">
+            <span v-for="s in trendSeries" :key="s.key" class="flex items-center gap-1.5">
+              <i class="inline-block h-2 w-2" :class="s.type === 'dot' ? 'rounded-full' : 'rounded-sm'" :style="{ background: s.color }"></i>{{ s.label }}
+            </span>
           </div>
-          <!-- Legend -->
-          <div class="flex flex-wrap gap-4 pt-3 border-t border-slate-100 text-3xs font-semibold text-slate-500 select-none">
-            <div class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 bg-emerald-500 rounded-sm"></span>
-              <span>재고 (IN_STOCK)</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 bg-amber-500 rounded-sm"></span>
-              <span>예약 (RESERVED)</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 bg-blue-500 rounded-sm"></span>
-              <span>납품완료 (DELIVERED)</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 bg-rose-500 rounded-sm"></span>
-              <span>RMA</span>
-            </div>
-          </div>
+        </div>
+        <TrendChart class="mt-3" :data="trendData" :series="trendSeries" label-key="label" label-suffix="" :height="236" />
+      </div>
+
+      <div class="panel p-4 flex flex-col">
+        <div class="panel-title">서버 상태 분포 <span class="ml-auto num text-[11px] text-ink-4">{{ fmt(serverTotal) }}대</span></div>
+        <div class="flex-1 grid place-items-center py-2">
+          <DonutChart :segments="serverSegments" :center="`${deliveredRate}%`" caption="납품 완료율" />
+        </div>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px]">
+          <button
+            v-for="s in serverSegments" :key="s.key" type="button"
+            class="flex items-center gap-2 text-ink-3 hover:text-ink text-left"
+            @click="goTo('inventory', { status: s.key })"
+          >
+            <i class="inline-block h-2 w-2 rounded-sm" :style="{ background: s.color }"></i>{{ s.label }}
+            <b class="ml-auto num text-ink">{{ fmt(s.value) }}</b>
+          </button>
         </div>
       </div>
 
-      <!-- Right Chart: Parts Donut Summary -->
-      <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm flex flex-col min-h-[320px]">
-        <h3 class="text-sm font-semibold text-slate-800 mb-1 select-none">부품(파트) 보유 현황</h3>
-        <p class="text-3xs text-slate-400 mb-3 select-none">구분(카테고리) 기준 집계</p>
-
-        <div v-if="parts.length === 0" class="flex-1 flex items-center justify-center text-slate-400 text-xs select-none">
-          파트 재고 데이터가 없습니다.
+      <div class="panel p-4">
+        <div class="panel-title">워런티 만료 임박 <span class="ml-auto text-[11px] font-medium text-ink-4">90일 이내</span></div>
+        <div v-if="!overview?.warranty.items.length" class="py-10 text-center text-xs text-ink-4">
+          90일 안에 만료되는 서버가 없습니다.
         </div>
-
-        <div v-else class="flex-1 flex flex-col justify-between">
-          <div class="flex justify-center py-2 relative">
-            <!-- Simulated Donut/Pie Chart with SVG -->
-            <svg class="h-32 w-32 transform -rotate-90" viewBox="0 0 32 32">
-              <circle cx="16" cy="16" r="14" fill="transparent" stroke="#E2E8F0" stroke-width="4" />
-              <template v-for="(part, idx) in partsWithStroke" :key="part.category">
-                <circle 
-                  cx="16" 
-                  cy="16" 
-                  r="14" 
-                  fill="transparent" 
-                  :stroke="colors[idx % colors.length]" 
-                  stroke-width="4" 
-                  :stroke-dasharray="`${part.strokeDash} ${88 - part.strokeDash}`"
-                  :stroke-dashoffset="-part.offset"
-                />
-              </template>
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span class="text-xs font-bold text-slate-700">총 파트 수</span>
-              <span class="text-sm font-black text-slate-900">{{ partsTotalQty }} 개</span>
+        <ul v-else class="mt-3 space-y-2.5">
+          <li
+            v-for="w in overview.warranty.items.slice(0, 6)" :key="w.server_id"
+            class="grid grid-cols-[52px_1fr_auto] items-center gap-2.5 cursor-pointer rounded-md -mx-1.5 px-1.5 py-0.5 hover:bg-hover"
+            @click="goTo('inventory', { search: w.serial_tag })"
+          >
+            <span class="num text-[11px] text-ink-4">D-{{ w.days_left }}</span>
+            <div class="min-w-0">
+              <div class="truncate text-[12.5px] text-ink">{{ w.model }} · <span class="num">{{ w.serial_tag }}</span></div>
+              <div class="truncate text-[11px] text-ink-4">{{ w.customer || '미할당' }}{{ w.project ? ` · ${w.project}` : '' }}</div>
             </div>
-          </div>
-          <!-- Legend list -->
-          <div class="mt-4 space-y-1.5 max-h-[120px] overflow-y-auto pr-1">
-            <div
-              v-for="(part, idx) in parts"
-              :key="part.category"
-              class="flex items-center justify-between text-xs text-slate-600 font-medium cursor-pointer hover:text-blue-600"
-              :title="`${part.category} — 품목 ${part.item_count}종 / 총 ${part.qty}개`"
-              @click="goTo('parts', { search: part.category })"
-            >
-              <div class="flex items-center gap-1.5 truncate">
-                <span :style="{ backgroundColor: colors[idx % colors.length] }" class="h-2 w-2 rounded-full shrink-0"></span>
-                <span class="truncate">{{ part.category }}</span>
-                <span class="text-slate-400 shrink-0">({{ part.item_count }}종)</span>
-              </div>
-              <span class="font-bold text-slate-800 shrink-0">{{ part.qty }} 개</span>
-            </div>
-          </div>
-        </div>
+            <span :class="['sev', sevClass(w.days_left)]">{{ sevLabel(w.days_left) }}</span>
+          </li>
+        </ul>
       </div>
     </div>
 
-    <!-- 3. Recent Deliveries List -->
-    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
-      <div class="flex items-center justify-between mb-4 select-none">
-        <h3 class="text-sm font-semibold text-slate-800">최근 입고/장비 장착 이력</h3>
-        <AppButton variant="ghost" class="text-xs" @click="goTo('deliveries')">전체보기</AppButton>
+    <!-- Row 3: 고객사 · 파트 · 승인 -->
+    <div class="grid grid-cols-1 xl:grid-cols-[1.25fr_1fr_1fr] gap-3">
+      <div class="panel p-4">
+        <div class="panel-title">
+          고객사별 납품 현황 <span class="panel-sub">서버 기준</span>
+          <div class="ml-auto flex gap-3 text-[11px] font-medium text-ink-3">
+            <span v-for="s in STATUS_META" :key="s.key" class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-sm" :style="{ background: s.color }"></i>{{ s.short }}</span>
+          </div>
+        </div>
+        <div v-if="!customerRows.length" class="py-10 text-center text-xs text-ink-4">데이터가 없습니다.</div>
+        <div v-else class="mt-3 space-y-2.5">
+          <div v-for="c in customerRows.slice(0, 7)" :key="c.customer" class="grid grid-cols-[110px_1fr_44px] items-center gap-3 text-[12.5px]">
+            <span class="truncate text-ink-2" :title="c.customer">{{ c.customer }}</span>
+            <div class="flex h-2.5 overflow-hidden rounded-full bg-surface-3">
+              <span
+                v-for="s in STATUS_META" :key="s.key"
+                :style="{ width: `${(100 * (c.statuses[s.key] || 0)) / customerMax}%`, background: s.color }"
+                :title="`${s.label} ${c.statuses[s.key] || 0}`"
+              ></span>
+            </div>
+            <b class="num text-right text-ink">{{ fmt(c.total) }}</b>
+          </div>
+        </div>
       </div>
 
-      <AppTable 
-        :columns="columns" 
-        :items="recentDeliveries" 
-        :loading="loadingDeliveries"
-      >
-        <template #status="{ item }">
-          <AppBadge :status="item.status" />
-        </template>
-      </AppTable>
+      <div class="panel p-4">
+        <div class="panel-title">파트 보유 현황 <span class="panel-sub">카테고리별 · 클릭하면 목록</span></div>
+        <div v-if="!parts.length" class="py-10 text-center text-xs text-ink-4">등록된 파트가 없습니다.</div>
+        <div v-else class="mt-3 grid grid-cols-4 gap-2">
+          <button
+            v-for="p in parts.slice(0, 8)" :key="p.category" type="button"
+            class="rounded-lg border p-2.5 text-left transition-colors hover:border-brand/50"
+            :class="p.qty <= LOW_STOCK ? 'border-rose-500/35 bg-rose-500/10' : 'border-line'"
+            :style="p.qty > LOW_STOCK ? { background: `rgb(var(--c-accent) / ${0.04 + 0.12 * (p.qty / partsMax)})` } : {}"
+            @click="goTo('parts', { search: p.category })"
+          >
+            <span class="block truncate text-[11px] text-ink-3">{{ p.category }}</span>
+            <b class="num block text-xl font-extrabold" :class="p.qty <= LOW_STOCK ? 'text-rose-400' : 'text-ink'">{{ fmt(p.qty) }}</b>
+            <em class="not-italic text-[10.5px] text-ink-4">{{ p.qty <= LOW_STOCK ? '부족' : `${p.item_count}종` }}</em>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="authStore.isAdmin" class="panel p-4">
+        <div class="panel-title">
+          승인 대기
+          <button type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('approvals')">
+            {{ approvalsTotal }}건 · 전체 보기 →
+          </button>
+        </div>
+        <div v-if="!approvals.length" class="py-10 text-center text-xs text-ink-4">처리할 승인 요청이 없습니다.</div>
+        <ul v-else class="mt-2 divide-y divide-line">
+          <li v-for="a in approvals" :key="a.id" class="flex items-center gap-3 py-2.5">
+            <div :class="['h-8 w-8 shrink-0 grid place-items-center rounded-lg text-sm font-bold', a.resource_type === 'PART_USAGE' ? 'bg-teal-500/15 text-teal-400' : 'bg-violet-500/15 text-violet-400']">
+              {{ a.resource_type === 'PART_USAGE' ? '↗' : '±' }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-[12.5px] font-semibold text-ink">{{ approvalTitle(a) }}</div>
+              <div class="truncate text-[11px] text-ink-4">{{ a.reason || '-' }} · {{ ago(a.created_at) }}</div>
+            </div>
+            <button type="button" class="rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-500 dark:text-emerald-300" @click="goTo('approvals')">처리</button>
+          </li>
+        </ul>
+      </div>
+      <div v-else class="panel p-4">
+        <div class="panel-title">진행중 프로젝트 <span class="ml-auto num text-[11px] text-ink-4">{{ overview?.in_progress.length || 0 }}건</span></div>
+        <ProjectProgressList :items="overview?.in_progress || []" @open="openProject" />
+      </div>
+    </div>
+
+    <!-- Row 4: 이벤트 · 진행중 -->
+    <div class="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-3">
+      <div class="panel p-4">
+        <div class="panel-title">최근 작업 기록 <span class="panel-sub">등록·수정·삭제·발송</span>
+          <button v-if="authStore.isAdmin" type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('audit-logs')">감사 로그 →</button>
+        </div>
+        <table class="mt-2 w-full text-[12.5px]">
+          <thead>
+            <tr class="border-b border-line text-left text-[11px] text-ink-4">
+              <th class="py-2 pr-3 font-semibold w-[110px]">시각</th>
+              <th class="py-2 pr-3 font-semibold w-[84px]">구분</th>
+              <th class="py-2 pr-3 font-semibold">내용</th>
+              <th class="py-2 font-semibold w-[90px]">담당</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!overview?.events.length"><td colspan="4" class="py-8 text-center text-ink-4">기록이 없습니다.</td></tr>
+            <tr v-for="e in overview?.events || []" :key="e.id" class="border-b border-line/60 last:border-0">
+              <td class="py-2 pr-3 num text-ink-3 whitespace-nowrap">{{ shortTime(e.at) }}</td>
+              <td class="py-2 pr-3"><span :class="['sev', actionClass(e.action)]">{{ actionLabel(e.action) }}</span></td>
+              <td class="py-2 pr-3 text-ink truncate max-w-0 w-full">{{ resourceLabel(e.resource_type) }} {{ e.summary ? `· ${e.summary}` : `#${e.resource_id ?? ''}` }}</td>
+              <td class="py-2 text-ink-3 whitespace-nowrap">{{ e.user }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel p-4">
+        <div class="panel-title">진행중 프로젝트
+          <button type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('projects', { status: 'IN_PROGRESS', year: '' })">
+            {{ overview?.in_progress.length || 0 }}건 · 전체 →
+          </button>
+        </div>
+        <ProjectProgressList :items="overview?.in_progress || []" @open="openProject" />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { computed, defineComponent, h, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/utils/api'
+import { useAuthStore } from '@/stores/auth'
 import AppButton from '@/components/common/AppButton.vue'
-import AppBadge from '@/components/common/AppBadge.vue'
-import AppTable from '@/components/common/AppTable.vue'
-import type { ColumnDefinition } from '@/components/common/AppTable.vue'
+import Sparkline from '@/components/charts/Sparkline.vue'
+import TrendChart from '@/components/charts/TrendChart.vue'
+import type { TrendSeries } from '@/components/charts/TrendChart.vue'
+import DonutChart from '@/components/charts/DonutChart.vue'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
-// KPI data
-const kpi = ref({
-  in_stock_servers: 0,
-  waiting_projects: 0,
-  in_progress_projects: 0,
-  completed_projects: 0
-})
-
-// Chart data
-const customerDeliveries = ref<any[]>([])
-const parts = ref<any[]>([])
-
-// Recent deliveries table
-const recentDeliveries = ref<any[]>([])
-const loadingDeliveries = ref(false)
-
-const nowString = ref('')
-const colors = ['#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#64748B']
-
-const columns: ColumnDefinition[] = [
-  { key: 'in_date', label: '입고일자' },
-  { key: 'serial_tag', label: '시리얼태그(S/N)' },
-  { key: 'model', label: '장비모델' },
-  { key: 'status', label: '장비상태' }
+const LOW_STOCK = 3
+const STATUS_META = [
+  { key: 'DELIVERED', label: '납품완료', short: '납품', color: '#3b82f6' },
+  { key: 'IN_STOCK', label: '재고', short: '재고', color: '#22c55e' },
+  { key: 'RESERVED', label: '예약', short: '예약', color: '#f59e0b' },
+  { key: 'SCHEDULED', label: '납품예정', short: '예정', color: '#a78bfa' },
+  { key: 'RMA', label: 'RMA', short: 'RMA', color: '#ef4444' },
 ]
 
-onMounted(() => {
-  updateTime()
-  fetchKpi()
-  fetchCustomerDeliveries()
-  fetchPartsSummary()
-  fetchRecentInventory()
-})
+// ─── 상태 ───────────────────────────────────────────────
+const thisYear = new Date().getFullYear()
+const yearChoices = [thisYear - 1, thisYear]
+const year = ref(thisYear)
+const loading = ref(false)
+const updatedAt = ref('')
+const kpi = ref<any>({})
+const overview = ref<any>(null)
+const customerDeliveries = ref<any[]>([])
+const parts = ref<any[]>([])
+const approvals = ref<any[]>([])
+const approvalsTotal = ref(0)
+let timer: ReturnType<typeof setInterval> | null = null
 
-function updateTime() {
+async function load<T>(url: string, params?: any): Promise<T | null> {
+  try {
+    const res = await api.get(url, { params })
+    return res.data as T
+  } catch (error) {
+    console.error(`${url} 조회 실패:`, error)
+    return null
+  }
+}
+
+async function refreshAll() {
+  loading.value = true
+  const [k, o, c, p, a] = await Promise.all([
+    load<any>('/dashboard/kpi'),
+    load<any>('/dashboard/overview', { year: year.value }),
+    load<any>('/dashboard/customer-delivery'),
+    load<any>('/dashboard/parts-summary'),
+    authStore.isAdmin ? load<any>('/approvals', { status: 'PENDING', page: 1, limit: 4 }) : Promise.resolve(null),
+  ])
+  if (k) kpi.value = k.data
+  if (o) overview.value = o.data
+  if (c) customerDeliveries.value = c.data
+  if (p) parts.value = p.data
+  if (a) { approvals.value = a.data; approvalsTotal.value = a.meta?.total || a.data.length }
   const d = new Date()
-  nowString.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  updatedAt.value = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`
+  loading.value = false
 }
 
-async function fetchKpi() {
-  try {
-    const res = await api.get('/dashboard/kpi')
-    kpi.value = res.data.data
-  } catch (error) {
-    console.error('KPI fetch failed:', error)
-  }
+function setYear(y: number) {
+  year.value = y
+  refreshAll()
 }
 
-async function fetchCustomerDeliveries() {
-  try {
-    const res = await api.get('/dashboard/customer-delivery')
-    customerDeliveries.value = res.data.data
-  } catch (error) {
-    console.error('Customer delivery fetch failed:', error)
-  }
-}
+onMounted(() => {
+  refreshAll()
+  timer = setInterval(refreshAll, 60000)
+})
+onUnmounted(() => { if (timer) clearInterval(timer) })
 
-async function fetchPartsSummary() {
-  try {
-    const res = await api.get('/dashboard/parts-summary')
-    parts.value = res.data.data
-  } catch (error) {
-    console.error('Parts summary fetch failed:', error)
-  }
-}
+// ─── 파생 값 ────────────────────────────────────────────
+const monthly = computed<any[]>(() => overview.value?.monthly || [])
+const serverStatus = computed<Record<string, number>>(() => overview.value?.server_status || {})
+const serverTotal = computed(() => Object.values(serverStatus.value).reduce((a, b) => a + b, 0))
+const serverSegments = computed(() => STATUS_META.map(s => ({ ...s, value: serverStatus.value[s.key] || 0 })))
+const deliveredRate = computed(() => serverTotal.value ? Math.round((100 * (serverStatus.value.DELIVERED || 0)) / serverTotal.value) : 0)
 
-async function fetchRecentInventory() {
-  loadingDeliveries.value = true
-  try {
-    const res = await api.get('/inventory?page=1&limit=5')
-    recentDeliveries.value = res.data.data
-  } catch (error) {
-    console.error('Inventory list failed:', error)
-  } finally {
-    loadingDeliveries.value = false
-  }
-}
+const trendSeries: TrendSeries[] = [
+  { key: 'servers', label: '납품 서버', color: '#22d3ee' },
+  { key: 'parts_out', label: '파트 출고', color: '#a78bfa' },
+  { key: 'projects_completed', label: '프로젝트 완료', color: '#f59e0b', type: 'dot' },
+]
+const trendData = computed(() => monthly.value.map(m => ({ ...m, label: `${String(m.month).padStart(2, '0')}월` })))
 
-function goTo(routeName: string, queryParams = {}) {
-  router.push({ name: routeName, query: queryParams })
-}
+const customerRows = computed(() => customerDeliveries.value
+  .map(c => ({ ...c, total: Object.values(c.statuses as Record<string, number>).reduce((a, b) => a + b, 0) }))
+  .sort((a, b) => b.total - a.total))
+const customerMax = computed(() => Math.max(1, ...customerRows.value.map(c => c.total)))
+const partsMax = computed(() => Math.max(1, ...parts.value.map(p => p.qty)))
 
-// Helpers
-function getDeliveryTotal(statuses: any) {
-  let sum = 0
-  for (const k in statuses) {
-    sum += (statuses[k] || 0)
-  }
-  return sum
-}
-
-function getPercentage(val: number, statuses: any) {
-  const total = getDeliveryTotal(statuses)
-  if (total === 0) return 0
-  return Math.round((val / total) * 100)
-}
-
-// Parts SVG stroke computations
-const partsTotalQty = computed(() => {
-  return parts.value.reduce((acc, p) => acc + p.qty, 0)
+const kpiTiles = computed(() => {
+  const o = overview.value
+  const thisMonth = new Date().getMonth()
+  const serversThisMonth = year.value === thisYear ? (monthly.value[thisMonth]?.servers || 0) : 0
+  const doneThisMonth = year.value === thisYear ? (monthly.value[thisMonth]?.projects_completed || 0) : 0
+  const partsOutThisMonth = year.value === thisYear ? (monthly.value[thisMonth]?.parts_out || 0) : 0
+  return [
+    { key: 'stock', label: '재고 서버', value: kpi.value.in_stock_servers ?? 0, unit: '대', color: '#22c55e',
+      sub: `이번 달 납품 ${serversThisMonth}대`, spark: monthly.value.map(m => m.servers),
+      onClick: () => goTo('inventory', { status: 'IN_STOCK' }) },
+    { key: 'waiting', label: '대기 프로젝트', value: kpi.value.waiting_projects ?? 0, unit: '건', color: '#fb923c',
+      sub: '전체 연도 기준', onClick: () => goTo('projects', { status: 'WAITING', year: '' }) },
+    { key: 'progress', label: '진행중', value: kpi.value.in_progress_projects ?? 0, unit: '건', color: '#22d3ee',
+      sub: delayedCount.value ? `일정 지난 건 ${delayedCount.value}건` : '일정 지연 없음',
+      subClass: delayedCount.value ? 'text-rose-400' : 'text-ink-4',
+      onClick: () => goTo('projects', { status: 'IN_PROGRESS', year: '' }) },
+    { key: 'done', label: `완료 (${year.value}년)`, value: o?.completed_year ?? 0, unit: '건', color: '#3b82f6',
+      sub: year.value === thisYear ? `이번 달 ${doneThisMonth}건` : `${year.value}년 합계`,
+      subClass: doneThisMonth ? 'text-emerald-500' : 'text-ink-4',
+      spark: cumulative(monthly.value.map(m => m.projects_completed)),
+      onClick: () => goTo('projects', { status: 'COMPLETED', year: String(year.value) }) },
+    { key: 'parts', label: '파트 보유', value: o?.parts_total ?? 0, unit: '개', color: '#a78bfa',
+      sub: `이번 달 출고 ${partsOutThisMonth}개`, spark: monthly.value.map(m => m.parts_out),
+      onClick: () => goTo('parts') },
+    { key: 'warranty', label: '워런티 90일 내 만료', value: o?.warranty.d90 ?? 0, unit: '대', color: '#ef4444',
+      alert: (o?.warranty.d30 ?? 0) > 0, sub: `30일 이내 ${o?.warranty.d30 ?? 0}대`,
+      subClass: (o?.warranty.d30 ?? 0) > 0 ? 'text-rose-400' : 'text-ink-4',
+      onClick: () => goTo('warranty') },
+  ] as any[]
 })
 
-const partsWithStroke = computed(() => {
-  const total = partsTotalQty.value
-  if (total === 0) return []
-  
-  let currentOffset = 0
-  return parts.value.map(p => {
-    const strokeDash = (p.qty / total) * 88 // 88 is the circumference of circle with r=14
-    const offset = currentOffset
-    currentOffset += strokeDash
-    return {
-      ...p,
-      strokeDash,
-      offset
+const delayedCount = computed(() => (overview.value?.in_progress || []).filter((p: any) => p.days_left !== null && p.days_left < 0).length)
+
+function cumulative(v: number[]) {
+  let acc = 0
+  return v.map(n => (acc += n))
+}
+
+// ─── 표시 도우미 ────────────────────────────────────────
+const fmt = (n: number) => (n ?? 0).toLocaleString('ko-KR')
+
+function sevClass(days: number) {
+  if (days <= 30) return 'sev-hi'
+  if (days <= 60) return 'sev-av'
+  return 'sev-in'
+}
+function sevLabel(days: number) {
+  if (days <= 30) return '긴급'
+  if (days <= 60) return '주의'
+  return '예정'
+}
+
+const ACTIONS: Record<string, [string, string]> = {
+  CREATE: ['등록', 'sev-in'], UPDATE: ['수정', 'sev-ok'], DELETE: ['삭제', 'sev-hi'], SEND: ['발송', 'sev-av'],
+  APPROVE: ['승인', 'sev-ok'], REJECT: ['반려', 'sev-hi'],
+}
+const actionLabel = (a: string) => ACTIONS[a]?.[0] || a
+const actionClass = (a: string) => ACTIONS[a]?.[1] || 'sev-in'
+
+const RESOURCES: Record<string, string> = {
+  SERVER: '서버', PART: '파트', PROJECT: '프로젝트', CUSTOMER: '고객사', CONTACT: '담당자', ADDRESS: '납품주소',
+  WARRANTY: '워런티', USER: '사용자', APPROVAL: '승인', PART_USAGE: '파트 출고', PART_REPORT: '재고 보고 메일',
+  ATTACHMENT: '첨부파일',
+}
+const resourceLabel = (r: string) => RESOURCES[r] || r
+
+function shortTime(iso: string | null) {
+  if (!iso) return '-'
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+function ago(iso: string) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000
+  if (s < 3600) return `${Math.max(1, Math.round(s / 60))}분 전`
+  if (s < 86400) return `${Math.round(s / 3600)}시간 전`
+  return `${Math.round(s / 86400)}일 전`
+}
+
+function approvalTitle(a: any) {
+  const kind = a.resource_type === 'PART_USAGE' ? '파트 출고' : a.resource_type === 'PART_QTY' ? '재고 수량 변경' : a.resource_type
+  const qty = a.payload?.qty ?? a.payload?.target_qty
+  return `${kind} · ${a.resource_label || `#${a.resource_id}`}${qty !== undefined ? ` ×${qty}` : ''}`
+}
+
+function goTo(name: string, query: Record<string, string> = {}) {
+  router.push({ name, query })
+}
+
+function openProject(p: any) {
+  router.push({ name: 'projects', query: { search: p.po_number } })
+}
+
+// ─── 진행중 프로젝트 목록 (두 곳에서 재사용) ─────────────
+const ProjectProgressList = defineComponent({
+  props: { items: { type: Array as () => any[], required: true } },
+  emits: ['open'],
+  setup(props, { emit }) {
+    return () => {
+      if (!props.items.length) {
+        return h('div', { class: 'py-10 text-center text-xs text-ink-4' }, '진행중인 프로젝트가 없습니다.')
+      }
+      return h('ul', { class: 'mt-3 space-y-3.5' }, props.items.slice(0, 5).map((p: any) => {
+        const pct = p.checklist_total ? Math.round((100 * p.checklist_done) / p.checklist_total) : 0
+        const late = p.days_left !== null && p.days_left < 0
+        const dday = p.days_left === null ? '일정 미정' : late ? `+${-p.days_left}일 지연` : `D-${p.days_left}`
+        return h('li', { class: 'cursor-pointer group', onClick: () => emit('open', p) }, [
+          h('div', { class: 'flex items-center justify-between gap-3 text-[12.5px]' }, [
+            h('span', { class: 'truncate text-ink group-hover:text-brand' }, p.name),
+            h('span', { class: ['num shrink-0 text-[11px]', late ? 'text-rose-400' : 'text-ink-4'] }, dday),
+          ]),
+          h('div', { class: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3' }, [
+            h('span', {
+              class: 'block h-full rounded-full',
+              style: { width: `${Math.max(pct, 4)}%`, background: late ? 'linear-gradient(90deg,#f59e0b,#ef4444)' : 'linear-gradient(90deg,#22d3ee,#3b82f6)' },
+            }),
+          ]),
+          h('div', { class: 'mt-1.5 flex gap-1.5 text-[10.5px] text-ink-3' }, [
+            h('span', { class: 'rounded-full border border-line-2 px-2 py-px' }, p.customer),
+            h('span', { class: 'rounded-full border border-line-2 px-2 py-px num' }, `체크리스트 ${p.checklist_done}/${p.checklist_total}`),
+          ]),
+        ])
+      }))
     }
-  })
+  },
 })
 </script>
+
+<style scoped>
+.kpi-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--kc);
+  box-shadow: 0 0 14px var(--kc);
+  opacity: .9;
+}
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-1 border-b border-slate-200 select-none overflow-x-auto">
+  <div class="flex items-center gap-1 border-b border-line select-none overflow-x-auto">
     <button
       v-for="tab in tabs"
       :key="tab.value"
@@ -7,8 +7,8 @@
       :class="[
         'relative flex items-center gap-2 px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors border-b-2 -mb-px',
         modelValue === tab.value
-          ? 'border-blue-600 text-blue-600'
-          : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+          ? 'border-brand text-brand'
+          : 'border-transparent text-ink-3 hover:text-ink hover:border-line-2'
       ]"
       @click="emit('update:modelValue', tab.value)"
     >
@@ -22,7 +22,7 @@
         v-if="tab.count !== undefined"
         :class="[
           'px-1.5 py-0.5 rounded-full text-3xs font-bold leading-none tabular-nums',
-          modelValue === tab.value ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
+          modelValue === tab.value ? 'bg-brand/15 text-brand' : 'bg-surface-3 text-ink-3'
         ]"
       >
         {{ tab.count }}

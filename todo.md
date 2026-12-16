@@ -367,3 +367,13 @@
 - [x] 테스트 9건 (일정 계산, 집계·엑셀, 중복 방지, 재시도)
 - [x] 프로젝트 관리: 연도 드롭다운 (납품일정 기준, 없으면 등록일 / 기본 올해) — `/projects/years`, `year` 파라미터, 상태 탭 건수도 연도 반영
 - [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인
+
+## v2.2.0 — 관제형 UI 개편 1단계 · 다크/라이트 테마 (2026-12-16)
+
+- [x] 디자인 토큰(`--c-*`) + Tailwind 토큰 색(bg·surface·line·ink·brand), 다크 기본 · 라이트 전환(헤더 버튼, localStorage 기억)
+- [x] 기존 화면 라이트 색 클래스 다크 보정 CSS 자동 생성 (`frontend/scripts/gen-dark-remap.cjs` → `theme-dark-remap.css`)
+- [x] 사이드바 그룹 재구성(MONITOR·ASSETS·OPERATIONS·ADMIN·SHORTCUT), 헤더 상태 표시등(API·DB·Dell·HPE·메일)·시계·Ctrl+K 검색
+- [x] 공통 컴포넌트(표·버튼·모달·배지·탭·페이지·검색창) 토큰 기반 재디자인, 로그인 화면 다듬기
+- [x] 대시보드 재구성: KPI 6종(미니 추이), 월별 납품 추이, 서버 상태 도넛, 워런티 만료 D-day, 고객사별 막대, 파트 타일, 승인 대기, 최근 작업 기록, 진행중 프로젝트 진척
+- [x] API `/dashboard/overview`(연도별 집계) · `/dashboard/health`(상태 표시등), 테스트 2건
+- [ ] 2단계: 화면별 세부 다듬기 (프로젝트·납품목록 표 밀도, 상세 모달, 워런티 조회 화면)

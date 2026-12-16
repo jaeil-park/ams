@@ -1,8 +1,8 @@
 <template>
-  <div class="relative rounded-md shadow-sm">
+  <div class="relative">
     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
       <!-- Search Icon -->
-      <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg class="h-4 w-4 text-ink-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
     </div>
@@ -10,7 +10,7 @@
       type="text"
       v-model="inputValue"
       :placeholder="placeholder"
-      class="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-md bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+      class="block w-full pl-9 pr-3 py-2 text-sm border border-line-2 rounded-lg bg-surface-2 text-ink placeholder:text-ink-4 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/60 transition-colors"
     />
   </div>
 </template>

@@ -3,23 +3,23 @@
     <Transition name="modal-fade">
       <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
         <!-- Backdrop -->
-        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" @click="close"></div>
+        <div class="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm" @click="close"></div>
         
         <!-- Modal Content Container -->
         <div 
           :class="[
-            'bg-white rounded-lg shadow-xl border border-slate-200 z-10 w-full flex flex-col max-h-[90vh] transition-transform duration-300 transform',
+            'bg-surface rounded-xl shadow-2xl border border-line z-10 w-full flex flex-col max-h-[90vh] transition-transform duration-300 transform overflow-hidden',
             sizeClass
           ]"
         >
           <!-- Header -->
-          <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-base font-semibold text-slate-900">
+          <div class="px-6 py-4 border-b border-line flex items-center justify-between bg-surface-2/60 modal-head">
+            <h3 class="text-base font-bold text-ink">
               <slot name="title">{{ title }}</slot>
             </h3>
             <button 
               type="button" 
-              class="text-slate-400 hover:text-slate-600 transition-colors focus:outline-none"
+              class="h-8 w-8 grid place-items-center rounded-md text-ink-4 hover:text-ink hover:bg-hover transition-colors focus:outline-none"
               @click="close"
             >
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -29,12 +29,12 @@
           </div>
 
           <!-- Body -->
-          <div class="px-6 py-4 overflow-y-auto flex-1 text-sm text-slate-600">
+          <div class="px-6 py-4 overflow-y-auto flex-1 text-sm text-ink-2">
             <slot />
           </div>
 
           <!-- Footer -->
-          <div v-if="$slots.footer" class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3 rounded-b-lg">
+          <div v-if="$slots.footer" class="px-6 py-3.5 border-t border-line bg-surface-2/60 flex items-center justify-end gap-3">
             <slot name="footer" />
           </div>
         </div>

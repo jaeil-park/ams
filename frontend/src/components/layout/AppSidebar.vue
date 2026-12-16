@@ -1,169 +1,93 @@
 <template>
-  <aside 
+  <aside
     :class="[
-      'bg-slate-900 text-slate-300 transition-all duration-300 flex flex-col z-20 shadow-lg border-r border-slate-800',
-      uiStore.isSidebarOpen ? 'w-[240px]' : 'w-[64px]'
+      'relative flex flex-col z-20 shrink-0 border-r border-line bg-side transition-[width] duration-300',
+      'dark:bg-[linear-gradient(180deg,#0a1020,#070b14)]',
+      uiStore.isSidebarOpen ? 'w-[240px]' : 'w-[68px]'
     ]"
   >
-    <!-- Logo area -->
-    <div class="h-[55px] px-4 border-b border-slate-800 flex items-center justify-center overflow-hidden whitespace-nowrap bg-white">
-      <img v-if="uiStore.isSidebarOpen" src="@/assets/logo.png" alt="Ezenuri Logo" class="h-8 object-contain" />
-      <img v-else src="/favicon.svg" alt="Ezenuri Logo" class="h-8 w-8 object-contain" />
-    </div>
-
-    <!-- Navigation Menu -->
-    <nav class="flex-1 px-2 py-4 overflow-y-auto space-y-6">
-      <!-- MAIN SECTION -->
-      <div>
-        <div v-if="uiStore.isSidebarOpen" class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-          Main
-        </div>
-        <ul class="space-y-1">
-          <li v-for="item in mainItems" :key="item.name">
-            <RouterLink 
-              :to="item.to"
-              :class="[
-                'flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium',
-                route.name === item.name 
-                  ? 'bg-blue-600 text-white font-semibold' 
-                  : 'hover:bg-slate-800 hover:text-white'
-              ]"
-            >
-              <!-- Icon Dynamic Slot or Native SVG -->
-              <span class="shrink-0" v-html="item.icon"></span>
-              <span v-if="uiStore.isSidebarOpen">{{ item.label }}</span>
-            </RouterLink>
-          </li>
-        </ul>
+    <!-- Brand -->
+    <RouterLink to="/" class="h-[58px] px-4 flex items-center gap-3 overflow-hidden whitespace-nowrap border-b border-line shrink-0">
+      <div class="h-9 w-9 shrink-0 rounded-[10px] grid place-items-center bg-white shadow-[0_0_24px_rgb(34_211_238/.35)] ring-1 ring-black/5">
+        <img src="/favicon.svg" alt="ezenuri" class="h-6 w-6 object-contain" />
       </div>
+      <div v-if="uiStore.isSidebarOpen" class="leading-tight">
+        <div class="text-[15px] font-extrabold tracking-wide text-ink">ezenuri <span class="text-brand">AMS</span></div>
+        <div class="text-[10px] font-bold tracking-[.18em] text-ink-4">ASSET OPERATIONS</div>
+      </div>
+    </RouterLink>
 
-      <!-- OPS SECTION -->
-      <div>
-        <div v-if="uiStore.isSidebarOpen" class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-          Operations
-        </div>
-        <ul class="space-y-1">
-          <li v-for="item in opsItems" :key="item.name">
-            <RouterLink
-              :to="item.to"
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3">
+      <template v-for="group in visibleGroups" :key="group.title">
+        <div
+          v-if="uiStore.isSidebarOpen"
+          class="px-2.5 pt-4 pb-1.5 text-[10.5px] font-bold tracking-[.16em] text-ink-4 select-none"
+        >{{ group.title }}</div>
+        <div v-else class="my-3 mx-2 border-t border-line"></div>
+        <ul class="space-y-0.5">
+          <li v-for="item in group.items" :key="item.name">
+            <component
+              :is="item.to ? 'RouterLink' : 'a'"
+              v-bind="item.to ? { to: item.to } : { href: item.href, target: '_blank', rel: 'noopener' }"
+              :title="uiStore.isSidebarOpen ? undefined : item.label"
               :class="[
-                'flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium',
-                route.name === item.name
-                  ? 'bg-blue-600 text-white font-semibold'
-                  : 'hover:bg-slate-800 hover:text-white'
+                'nav-item group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors',
+                isActive(item) ? 'nav-active text-ink' : 'text-ink-3 hover:text-ink hover:bg-hover'
               ]"
             >
-              <span class="shrink-0" v-html="item.icon"></span>
-              <span v-if="uiStore.isSidebarOpen" class="flex-1">{{ item.label }}</span>
-              <!-- Pending count badge -->
+              <span class="shrink-0 [&>svg]:h-[18px] [&>svg]:w-[18px]" v-html="item.icon"></span>
+              <span v-if="uiStore.isSidebarOpen" class="flex-1 truncate">{{ item.label }}</span>
               <span
-                v-if="uiStore.isSidebarOpen && item.name === 'approvals' && pendingCount > 0"
-                class="ml-auto px-1.5 py-0.5 bg-red-500 text-white text-3xs font-bold rounded-full leading-none"
-              >
-                {{ pendingCount > 9 ? '9+' : pendingCount }}
-              </span>
-            </RouterLink>
+                v-if="item.name === 'approvals' && pendingCount > 0"
+                :class="[
+                  'rounded-full bg-rose-500/20 text-rose-300 text-[10.5px] font-bold leading-none num',
+                  uiStore.isSidebarOpen ? 'px-1.5 py-1' : 'absolute -top-0.5 right-0.5 px-1 py-0.5'
+                ]"
+              >{{ pendingCount > 9 ? '9+' : pendingCount }}</span>
+              <svg v-if="item.href && uiStore.isSidebarOpen" class="h-3 w-3 text-ink-4 opacity-0 group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+            </component>
           </li>
-        </ul>
-      </div>
-
-      <!-- ADMIN SECTION -->
-      <div v-if="authStore.isAdmin">
-        <div v-if="uiStore.isSidebarOpen" class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-          Admin
-        </div>
-        <ul class="space-y-1">
-          <li v-for="item in adminItems" :key="item.name">
-            <RouterLink
-              :to="item.to"
-              :class="[
-                'flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium',
-                route.name === item.name
-                  ? 'bg-blue-600 text-white font-semibold'
-                  : 'hover:bg-slate-800 hover:text-white'
-              ]"
-            >
-              <span class="shrink-0" v-html="item.icon"></span>
-              <span v-if="uiStore.isSidebarOpen">{{ item.label }}</span>
-            </RouterLink>
-          </li>
-          <li>
-            <a
-              href="/manual.html"
-              target="_blank"
-              class="flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium hover:bg-slate-800 hover:text-white"
-            >
-              <span class="shrink-0"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg></span>
-              <span v-if="uiStore.isSidebarOpen">사용 설명서</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- 프로젝트 문서 폴더 바로가기 -->
-      <div v-if="docsUncRoot" class="pt-2">
-        <div v-if="uiStore.isSidebarOpen" class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 mt-4">
-          Shortcut
-        </div>
-        <ul class="space-y-1">
-          <li>
+          <!-- 프로젝트 문서 폴더 바로가기 (SHORTCUT 그룹 끝) -->
+          <li v-if="group.title === 'SHORTCUT' && docsUncRoot">
             <button
               type="button"
-              class="w-full flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium hover:bg-slate-800 hover:text-white text-left"
+              class="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-ink-3 hover:text-ink hover:bg-hover text-left"
               title="납품문서 폴더 경로를 복사합니다 (탐색기 주소창에 붙여넣기)"
               @click="copyDocsRoot"
             >
-              <span class="shrink-0">
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
-              </span>
+              <svg class="h-[18px] w-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
               <span v-if="uiStore.isSidebarOpen" class="flex-1">프로젝트 폴더</span>
-              <svg v-if="uiStore.isSidebarOpen" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
             </button>
           </li>
         </ul>
-      </div>
-
-      <!-- EXTERNAL LINKS -->
-      <div class="pt-2">
-        <div v-if="uiStore.isSidebarOpen" class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 mt-4">
-          Family Sites
-        </div>
-        <ul class="space-y-1">
-          <li v-for="item in familyItems" :key="item.name">
-            <a
-              :href="item.href"
-              target="_blank"
-              class="flex items-center gap-3 px-3 py-2 text-base rounded-md transition-colors font-medium hover:bg-slate-800 hover:text-white"
-            >
-              <span class="shrink-0" v-html="item.icon"></span>
-              <span v-if="uiStore.isSidebarOpen">{{ item.label }}</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+      </template>
     </nav>
 
-    <!-- Version Footer -->
-    <div class="px-4 py-3 border-t border-slate-800 text-3xs text-slate-500 text-center shrink-0">
-      <span v-if="uiStore.isSidebarOpen">AMS ERP v{{ appVersion }}</span>
-      <span v-else>v{{ appVersion }}</span>
+    <!-- Footer -->
+    <div class="shrink-0 border-t border-line p-3">
+      <div v-if="uiStore.isSidebarOpen" class="rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-[11px] text-ink-4 space-y-1">
+        <div class="flex justify-between"><span>버전</span><span class="num text-ink-3">v{{ appVersion }}</span></div>
+        <div class="flex justify-between"><span>테마</span><span class="text-ink-3">{{ themeStore.theme === 'dark' ? '다크' : '라이트' }}</span></div>
+      </div>
+      <div v-else class="text-center text-[10px] num text-ink-4">v{{ appVersion }}</div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUiStore } from '@/stores/ui'
 import { useAuthStore } from '@/stores/auth'
+import { useThemeStore } from '@/stores/theme'
 import api from '@/utils/api'
 import { copyText } from '@/utils/clipboard'
 
 const route = useRoute()
 const uiStore = useUiStore()
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 
 const appVersion = import.meta.env.VITE_APP_VERSION || '1.0.0'
 
@@ -319,4 +243,34 @@ const familyItems = [
     icon: `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>`
   }
 ]
+
+// ─── 메뉴 그룹 (관제 화면 구성: 감시 → 자산 → 운영 → 관리) ─────────────────────
+interface NavItem { name: string; label: string; icon: string; to?: string; href?: string }
+const byName = (list: NavItem[], name: string) => list.find(i => i.name === name)!
+const allItems: NavItem[] = [...mainItems, ...opsItems, ...adminItems]
+
+const manualItem: NavItem = {
+  name: 'manual',
+  label: '사용 설명서',
+  href: '/manual.html',
+  icon: `<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`
+}
+
+const visibleGroups = computed(() => {
+  const pick = (...names: string[]) => names.map(n => byName(allItems, n))
+  const groups: { title: string; items: NavItem[] }[] = [
+    { title: 'MONITOR', items: pick('dashboard', 'warranty') },
+    { title: 'ASSETS', items: pick('inventory', 'parts', 'customers') },
+    { title: 'OPERATIONS', items: pick('projects', 'deliveries', 'part-history', 'addresses', 'approvals') },
+  ]
+  if (authStore.isAdmin) {
+    groups.push({ title: 'ADMIN', items: [...pick('users', 'audit-logs', 'system-logs'), manualItem] })
+  }
+  groups.push({ title: 'SHORTCUT', items: familyItems as NavItem[] })
+  return groups
+})
+
+function isActive(item: NavItem) {
+  return !!item.to && route.name === item.name
+}
 </script>
