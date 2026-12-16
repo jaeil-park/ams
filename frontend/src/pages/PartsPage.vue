@@ -59,7 +59,7 @@
     >
       <template #model="{ item }">
         <span 
-          class="font-semibold text-blue-600 cursor-pointer hover:underline"
+          class="block min-w-[14rem] max-w-[26rem] whitespace-normal break-keep font-semibold text-blue-600 cursor-pointer hover:underline"
           @click="viewPartHistory(item.id)"
         >
           {{ item.model }}

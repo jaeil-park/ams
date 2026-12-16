@@ -8,6 +8,7 @@
             :key="col.key"
             :class="[
               'px-5 py-3 text-left text-[11.5px] font-bold text-ink-3 uppercase tracking-wider whitespace-nowrap',
+              col.key === 'actions' ? 'sticky-actions bg-surface-2' : '',
               col.sortable ? 'cursor-pointer hover:text-ink select-none' : '',
               sortKey === col.key ? 'text-brand' : ''
             ]"
@@ -58,7 +59,11 @@
           :key="item.id || idx"
           class="hover:bg-hover/70 transition-colors"
         >
-          <td v-for="col in columns" :key="col.key" class="px-5 py-3 whitespace-nowrap text-ink-2">
+          <td
+            v-for="col in columns"
+            :key="col.key"
+            :class="['px-5 py-3 whitespace-nowrap text-ink-2', col.key === 'actions' ? 'sticky-actions bg-surface' : '']"
+          >
             <slot :name="col.key" :item="item" :index="idx">
               {{ item[col.key] }}
             </slot>
@@ -105,3 +110,13 @@ function handleSort(key: string) {
   emit('sort', { key, order: sortOrder.value })
 }
 </script>
+
+<style scoped>
+/* 관리(버튼) 열은 표가 옆으로 넘쳐도 오른쪽에 고정해서 항상 보이게 한다 */
+.sticky-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  box-shadow: -10px 0 12px -10px rgb(0 0 0 / .25);
+}
+</style>

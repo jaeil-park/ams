@@ -27,4 +27,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 
 # ─── 실행 ─────────────────────────────────────────────────────────────────────
 # workers 수 = (CPU 코어 수 × 2) + 1 권장, 단일 NAS에서는 2로 고정
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+# 기동 전에 DB 마이그레이션을 먼저 적용한다 (이미 최신이면 아무것도 하지 않음)
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2"]

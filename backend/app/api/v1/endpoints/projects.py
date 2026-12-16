@@ -268,6 +268,22 @@ async def get_project_status_counts(
     return ResponseEnvelope(data=counts)
 
 
+# ─── NAS 납품문서 폴더 (읽기 전용) ─────────────────────────────────────────
+
+@router.get("/docs-root", response_model=ResponseEnvelope[dict])
+async def get_docs_root(
+    current_user: models.User = Depends(get_current_user),
+):
+    """
+    사내 문서 공유폴더의 탐색기 경로를 돌려준다 (사이드바 바로가기용).
+    브라우저가 UNC 링크를 열 수 없으므로 화면에서 복사해 쓰도록 경로만 제공한다.
+    """
+    return ResponseEnvelope(data={
+        "enabled": nas_docs.is_enabled(),
+        "unc_root": nas_docs.UNC_ROOT,
+    })
+
+
 @router.get("/{id}", response_model=ResponseEnvelope[schemas.project.ProjectOut])
 async def get_project(
     id: int,
@@ -475,22 +491,6 @@ async def get_completion_check(
         "manual_items": manual_items,
         "blocking_reasons": blocking_reasons(auto_checks, manual_items),
         "completed_at": project.completed_at.isoformat() if project.completed_at else None,
-    })
-
-
-# ─── NAS 납품문서 폴더 (읽기 전용) ─────────────────────────────────────────
-
-@router.get("/docs-root", response_model=ResponseEnvelope[dict])
-async def get_docs_root(
-    current_user: models.User = Depends(get_current_user),
-):
-    """
-    사내 문서 공유폴더의 탐색기 경로를 돌려준다 (사이드바 바로가기용).
-    브라우저가 UNC 링크를 열 수 없으므로 화면에서 복사해 쓰도록 경로만 제공한다.
-    """
-    return ResponseEnvelope(data={
-        "enabled": nas_docs.is_enabled(),
-        "unc_root": nas_docs.UNC_ROOT,
     })
 
 
