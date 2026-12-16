@@ -109,16 +109,16 @@
                 />
               </th>
               <th class="px-2 py-3 text-right font-semibold text-slate-500 text-xs">No.</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">조회 일시</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">시리얼</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">제조사</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">상태</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">시작일</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">종료일</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">In/Out</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">지원 등급</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">제품</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">AMS 반영</th>
+              <SortTh field="time" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">조회 일시</SortTh>
+              <SortTh field="serial_tag" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시리얼</SortTh>
+              <SortTh field="vendor" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제조사</SortTh>
+              <SortTh field="status" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">상태</SortTh>
+              <SortTh field="start_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시작일</SortTh>
+              <SortTh field="end_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">종료일</SortTh>
+              <SortTh field="inout" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">In/Out</SortTh>
+              <SortTh field="service_level" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">지원 등급</SortTh>
+              <SortTh field="product_name" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제품</SortTh>
+              <SortTh field="applied" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">AMS 반영</SortTh>
               <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">비고</th>
             </tr>
           </thead>
@@ -127,7 +127,7 @@
               <td colspan="13" class="px-4 py-12 text-center text-slate-400">조회 이력이 없습니다. 시리얼을 입력하고 [조회]를 누르세요.</td>
             </tr>
             <tr
-              v-for="(r, i) in rows"
+              v-for="(r, i) in sortedRows"
               :key="r.id"
               class="hover:bg-slate-50"
               :class="selected.includes(r.id) ? 'bg-blue-50' : r.batch_id === highlightBatch ? 'bg-amber-50' : ''"
@@ -185,6 +185,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import AppButton from '@/components/common/AppButton.vue'
+import SortTh from '@/components/common/SortTh.vue'
+import { nextSort, sortRows, type SortState } from '@/utils/sort'
 import { useUiStore } from '@/stores/ui'
 import {
   useWarrantyLookup,
@@ -364,4 +366,16 @@ onMounted(async () => {
     uiStore.addToast('조회 이력을 불러오지 못했습니다.', 'error')
   }
 })
+
+// ─── 열 정렬 (불러온 조회 이력을 화면에서 정렬) ───
+const sort = ref<SortState>({ key: null, order: 'asc' })
+function onSort(field: string) { sort.value = nextSort(sort.value, field) }
+const SORT_VALUE: Record<string, (r: WarrantyLookupRow) => unknown> = {
+  time: (r) => (isOpen(r) ? r.created_at : r.updated_at),
+  inout: (r) => warrantyInOut(r.end_date) || null,
+  applied: (r) => (r.applied ? 2 : r.inventory_id ? 1 : 0),
+}
+const sortedRows = computed(() =>
+  sortRows(rows.value, sort.value.key, sort.value.order,
+    (r, k) => (SORT_VALUE[k] ? SORT_VALUE[k](r) : (r as unknown as Record<string, unknown>)[k])))
 </script>

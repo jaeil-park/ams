@@ -248,10 +248,10 @@ const sortOrder = ref('desc')
 const columns: ColumnDefinition[] = [
   { key: 'code', label: '고객사 코드', sortable: true },
   { key: 'name', label: '고객사명', sortable: true },
-  { key: 'biz_no', label: '사업자번호' },
-  { key: 'manager', label: '담당자' },
-  { key: 'phone', label: '연락처' },
-  { key: 'status', label: '상태' },
+  { key: 'biz_no', label: '사업자번호', sortable: true },
+  { key: 'manager', label: '담당자', sortable: true },
+  { key: 'phone', label: '연락처', sortable: true },
+  { key: 'status', label: '상태', sortable: true },
   { key: 'actions', label: '관리' }
 ]
 
@@ -278,6 +278,7 @@ async function fetchCustomers() {
     let url = `/customers?page=${page.value}&limit=${limit.value}`
     if (search.value) url += `&search=${encodeURIComponent(search.value)}`
     if (statusFilter.value) url += `&status=${statusFilter.value}`
+    if (sortField.value) url += `&sort=${sortField.value}&order=${sortOrder.value}`
     
     const res = await api.get(url)
     customers.value = res.data.data

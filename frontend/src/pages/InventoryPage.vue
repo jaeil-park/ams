@@ -550,8 +550,8 @@ const columns: ColumnDefinition[] = [
   { key: 'in_date', label: '입고일자', sortable: true },
   { key: 'serial_tag', label: '시리얼태그(S/N)', sortable: true },
   { key: 'model', label: '장비 모델', sortable: true },
-  { key: 'status', label: '상태' },
-  { key: 'project_id', label: '소속 프로젝트' },
+  { key: 'status', label: '상태', sortable: true },
+  { key: 'project_id', label: '소속 프로젝트', sortable: true },
   { key: 'actions', label: '관리' }
 ]
 
@@ -660,6 +660,7 @@ async function fetchInventory() {
     if (search.value) url += `&search=${encodeURIComponent(search.value)}`
     const statusParam = currentStatusParam()
     if (statusParam) url += `&status=${statusParam}`
+    if (sortField.value) url += `&sort=${sortField.value}&order=${sortOrder.value}`
 
     const res = await api.get(url)
     fetchStatusCounts()

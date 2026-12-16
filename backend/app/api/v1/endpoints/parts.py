@@ -7,6 +7,9 @@ app/api/v1/endpoints/parts.py — 부품(파트) 재고 및 사용이력 API
 from datetime import date, datetime, timezone
 from urllib.parse import quote
 
+from app.core.sorting import order_by_clause
+from typing import Literal
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -198,6 +201,8 @@ async def list_part_usage_history(
     search: str | None = Query(None),
     date_from: date | None = Query(None),
     date_to: date | None = Query(None),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -236,9 +241,14 @@ async def list_part_usage_history(
         query = query.where(f)
         count_query = count_query.where(f)
 
-    query = query.order_by(
-        models.PartUsage.used_date.desc(), models.PartUsage.created_at.desc()
-    ).offset(skip).limit(limit)
+    U, P = models.PartUsage, models.PartInventory
+    fields = {"used_date": U.used_date, "part": P.model, "category": P.category, "qty": U.qty,
+              "customer": models.Customer.name, "po_number": U.po_number, "location": U.location,
+              "reason": U.reason}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[U.used_date.desc(), U.created_at.desc()],
+        tiebreak=[U.used_date.desc(), U.id.desc()],
+    )).offset(skip).limit(limit)
 
     result = await db.execute(query)
     rows = [

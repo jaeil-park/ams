@@ -2,6 +2,9 @@
 app/api/v1/endpoints/audit_logs.py — 감사 로그 조회 API (ADMIN 전용)
 """
 
+from app.core.sorting import order_by_clause
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +26,8 @@ async def list_audit_logs(
     action: str | None = Query(None),
     date_from: date | None = Query(None),
     date_to: date | None = Query(None),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(require_admin),
 ):
@@ -54,7 +59,12 @@ async def list_audit_logs(
         query = query.where(models.AuditLog.created_at <= end_dt)
         count_query = count_query.where(models.AuditLog.created_at <= end_dt)
 
-    query = query.order_by(models.AuditLog.created_at.desc()).offset(skip).limit(limit)
+    L = models.AuditLog
+    fields = {"created_at": L.created_at, "action": L.action, "resource_type": L.resource_type,
+              "resource_id": L.resource_id}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[L.created_at.desc()], tiebreak=[L.created_at.desc(), L.id.desc()],
+    )).offset(skip).limit(limit)
 
     result = await db.execute(query)
     logs = result.scalars().all()

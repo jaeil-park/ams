@@ -3,6 +3,9 @@ app/api/v1/endpoints/approvals.py — Admin 전용 결재/승인 관리 API
 """
 
 from datetime import date
+from app.core.sorting import order_by_clause
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -84,6 +87,8 @@ async def list_approvals(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=1000),
     status_filter: str | None = Query(None, alias="status"),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(require_admin),
 ):
@@ -97,7 +102,11 @@ async def list_approvals(
         query = query.where(models.Approval.status == status_filter)
         count_query = count_query.where(models.Approval.status == status_filter)
         
-    query = query.order_by(models.Approval.created_at.desc()).offset(skip).limit(limit)
+    A = models.Approval
+    fields = {"id": A.id, "resource_type": A.resource_type, "status": A.status, "created_at": A.created_at}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[A.created_at.desc()], tiebreak=[A.id.desc()],
+    )).offset(skip).limit(limit)
     
     result = await db.execute(query)
     approvals = result.scalars().all()

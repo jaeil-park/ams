@@ -5,6 +5,7 @@ app/api/v1/endpoints/projects.py — 프로젝트 API
 from datetime import date, datetime
 from urllib.parse import quote
 
+from app.core.sorting import order_by_clause
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import extract, select, func, update as sa_update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -131,6 +132,8 @@ async def list_projects(
     status_filter: Literal["WAITING", "IN_PROGRESS", "COMPLETED"] | None = Query(None, alias="status"),
     customer_id: int | None = Query(None),
     year: int | None = Query(None, ge=2000, le=2100, description="납품일정 연도 (없으면 등록일 연도)"),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -157,7 +160,18 @@ async def list_projects(
         query = query.where(_project_year() == year)
         count_query = count_query.where(_project_year() == year)
         
-    query = query.order_by(models.Project.created_at.desc()).offset(skip).limit(limit)
+    customer_name = (
+        select(models.Customer.name).where(models.Customer.id == models.Project.customer_id).scalar_subquery()
+    )
+    fields = {
+        "po_number": models.Project.po_number, "name": models.Project.name, "customer": customer_name,
+        "manager": models.Project.manager, "scheduled_date": models.Project.scheduled_date,
+        "status": models.Project.status, "created_at": models.Project.created_at,
+    }
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[models.Project.created_at.desc()],
+        tiebreak=[models.Project.created_at.desc(), models.Project.id.desc()],
+    )).offset(skip).limit(limit)
     
     result = await db.execute(query)
     projects = result.scalars().all()

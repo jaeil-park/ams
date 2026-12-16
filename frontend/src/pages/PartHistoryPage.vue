@@ -42,14 +42,14 @@
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50 select-none">
             <tr>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-28">출고일자</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">파트</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-24">구분</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-20">수량</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">고객사</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">PO / PR</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">납품 위치</th>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">사유</th>
+              <SortTh field="used_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-28" @sort="onSort">출고일자</SortTh>
+              <SortTh field="part" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">파트</SortTh>
+              <SortTh field="category" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-24" @sort="onSort">구분</SortTh>
+              <SortTh field="qty" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-20" @sort="onSort">수량</SortTh>
+              <SortTh field="customer" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">고객사</SortTh>
+              <SortTh field="po_number" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">PO / PR</SortTh>
+              <SortTh field="location" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">납품 위치</SortTh>
+              <SortTh field="reason" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">사유</SortTh>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -109,6 +109,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import api from '@/utils/api'
+import SortTh from '@/components/common/SortTh.vue'
+import { nextSort, sortParams, type SortState } from '@/utils/sort'
 import { useUiStore } from '@/stores/ui'
 import AppButton from '@/components/common/AppButton.vue'
 import AppSearch from '@/components/common/AppSearch.vue'
@@ -140,6 +142,7 @@ async function fetchHistory() {
     if (search.value) params.search = search.value
     if (dateFrom.value) params.date_from = dateFrom.value
     if (dateTo.value) params.date_to = dateTo.value
+    Object.assign(params, sortParams(sort.value))
 
     const res = await api.get('/parts/usage-history', { params })
     usages.value = res.data.data || []
@@ -180,5 +183,13 @@ function handleLimitChange(newLimit: number) {
 
 function goToPart(item: any) {
   router.push({ name: 'parts', query: { search: item.part_number || item.part_model } })
+}
+
+// ─── 열 정렬 (서버에서 정렬, 머리글을 누를 때마다 오름/내림 전환) ───
+const sort = ref<SortState>({ key: null, order: 'asc' })
+function onSort(field: string) {
+  sort.value = nextSort(sort.value, field)
+  page.value = 1
+  fetchHistory()
 }
 </script>

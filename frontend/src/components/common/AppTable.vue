@@ -43,7 +43,7 @@
         </template>
         
         <!-- Empty State -->
-        <tr v-else-if="items.length === 0">
+        <tr v-else-if="rows.length === 0">
           <td :colspan="columns.length" class="px-6 py-14 text-center text-ink-4">
             <svg class="mx-auto h-8 w-8 text-ink-4/60 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0l-3.5 3.5a2 2 0 01-2.8 0L9 14" />
@@ -55,7 +55,7 @@
         <!-- Data Rows -->
         <tr 
           v-else 
-          v-for="(item, idx) in items" 
+          v-for="(item, idx) in rows" 
           :key="item.id || idx"
           class="hover:bg-hover/70 transition-colors"
         >
@@ -75,22 +75,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { sortRows } from '@/utils/sort'
 
 export interface ColumnDefinition {
   key: string
   label: string
   sortable?: boolean
+  /** localSort 일 때 정렬에 쓸 값 (화면에 보이는 이름 등). 없으면 item[key] */
+  sortValue?: (item: any) => unknown
 }
 
 interface Props {
   columns: ColumnDefinition[]
   items: any[]
   loading?: boolean
+  /** true 면 받은 items 를 화면에서 정렬한다 (페이지 없이 전부 불러오는 목록용) */
+  localSort?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  loading: false
+  loading: false,
+  localSort: false
 })
 
 const emit = defineEmits<{
@@ -109,6 +115,13 @@ function handleSort(key: string) {
   }
   emit('sort', { key, order: sortOrder.value })
 }
+
+const rows = computed(() => {
+  if (!props.localSort || !sortKey.value) return props.items
+  const col = props.columns.find(c => c.key === sortKey.value)
+  return sortRows(props.items, sortKey.value, sortOrder.value,
+    col?.sortValue ? (row) => col.sortValue!(row) : undefined)
+})
 </script>
 
 <style scoped>

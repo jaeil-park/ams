@@ -32,7 +32,7 @@
     </div>
 
     <!-- Main Table -->
-    <AppTable :columns="columns" :items="addresses" :loading="loading">
+    <AppTable :columns="columns" :items="addresses" :loading="loading" local-sort>
       <template #customer_id="{ item }">
         <span class="font-semibold text-slate-700">
           {{ getCustomerName(item.customer_id) }}
@@ -110,10 +110,10 @@ const submitLoading = ref(false)
 const customerFilter = ref('')
 
 const columns: ColumnDefinition[] = [
-  { key: 'customer_id', label: '고객사' },
-  { key: 'location', label: '거점명 (Location)' },
-  { key: 'address', label: '상세 주소' },
-  { key: 'memo', label: '메모' },
+  { key: 'customer_id', label: '고객사', sortable: true, sortValue: (a: any) => getCustomerName(a.customer_id) },
+  { key: 'location', label: '거점명 (Location)', sortable: true },
+  { key: 'address', label: '상세 주소', sortable: true },
+  { key: 'memo', label: '메모', sortable: true },
   { key: 'actions', label: '관리' }
 ]
 

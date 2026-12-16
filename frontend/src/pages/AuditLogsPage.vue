@@ -69,10 +69,10 @@
         <table class="min-w-full text-sm">
           <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40">일시</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24">작업</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-32">자원 타입</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24">자원 ID</th>
+              <SortTh field="created_at" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40" @sort="onSort">일시</SortTh>
+              <SortTh field="action" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24" @sort="onSort">작업</SortTh>
+              <SortTh field="resource_type" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-32" @sort="onSort">자원 타입</SortTh>
+              <SortTh field="resource_id" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24" @sort="onSort">자원 ID</SortTh>
               <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider">상세 내역 (필드 단위 변경사항)</th>
             </tr>
           </thead>
@@ -163,6 +163,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '@/utils/api'
+import SortTh from '@/components/common/SortTh.vue'
+import { nextSort, sortParams, type SortState } from '@/utils/sort'
 import AppPagination from '@/components/common/AppPagination.vue'
 
 const logs = ref<any[]>([])
@@ -191,6 +193,7 @@ async function fetchLogs() {
     if (filters.value.action) params.action = filters.value.action
     if (filters.value.date_from) params.date_from = filters.value.date_from
     if (filters.value.date_to) params.date_to = filters.value.date_to
+    Object.assign(params, sortParams(sort.value))
 
     const res = await api.get('/audit-logs', { params })
     logs.value = res.data.data || []
@@ -270,5 +273,13 @@ function formatValue(v: any) {
   if (v === null || v === undefined) return '—'
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
+}
+
+// ─── 열 정렬 (서버에서 정렬, 머리글을 누를 때마다 오름/내림 전환) ───
+const sort = ref<SortState>({ key: null, order: 'asc' })
+function onSort(field: string) {
+  sort.value = nextSort(sort.value, field)
+  currentPage.value = 1
+  fetchLogs()
 }
 </script>

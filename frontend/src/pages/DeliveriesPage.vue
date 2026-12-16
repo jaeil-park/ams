@@ -17,7 +17,7 @@
     </div>
 
     <!-- Main Data Table -->
-    <AppTable :columns="columns" :items="deliveredServers" :loading="loading">
+    <AppTable :columns="columns" :items="deliveredServers" :loading="loading" local-sort>
       <template #status="{ item }">
         <AppBadge :status="item.status" />
       </template>
@@ -37,10 +37,10 @@ const totalDelivered = ref(0)
 const loading = ref(false)
 
 const columns: ColumnDefinition[] = [
-  { key: 'in_date', label: '납품완료날짜' },
-  { key: 'serial_tag', label: '시리얼태그(S/N)' },
-  { key: 'model', label: '모델명' },
-  { key: 'status', label: '상태' }
+  { key: 'in_date', label: '납품완료날짜', sortable: true },
+  { key: 'serial_tag', label: '시리얼태그(S/N)', sortable: true },
+  { key: 'model', label: '모델명', sortable: true },
+  { key: 'status', label: '상태', sortable: true }
 ]
 
 onMounted(() => {

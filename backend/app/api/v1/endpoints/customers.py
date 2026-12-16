@@ -2,6 +2,7 @@
 app/api/v1/endpoints/customers.py — 고객사 API
 """
 
+from app.core.sorting import order_by_clause
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,6 +22,8 @@ async def list_customers(
     limit: int = Query(20, ge=1, le=1000),
     search: str | None = Query(None),
     status_filter: Literal["ACTIVE", "INACTIVE"] | None = Query(None, alias="status"),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -40,7 +43,12 @@ async def list_customers(
         query = query.where(models.Customer.status == status_filter)
         count_query = count_query.where(models.Customer.status == status_filter)
         
-    query = query.order_by(models.Customer.created_at.desc()).offset(skip).limit(limit)
+    C = models.Customer
+    fields = {"code": C.code, "name": C.name, "biz_no": C.biz_no, "manager": C.manager,
+              "phone": C.phone, "status": C.status, "created_at": C.created_at}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[C.created_at.desc()], tiebreak=[C.name.asc(), C.id.asc()],
+    )).offset(skip).limit(limit)
     
     # 실행
     result = await db.execute(query)

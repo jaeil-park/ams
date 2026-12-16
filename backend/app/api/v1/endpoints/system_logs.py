@@ -4,6 +4,9 @@ app/api/v1/endpoints/system_logs.py — 시스템 오류/실패 로그 조회 AP
 
 from datetime import date, datetime
 
+from app.core.sorting import order_by_clause
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +25,8 @@ async def list_system_logs(
     level: str | None = Query(None),
     date_from: date | None = Query(None),
     date_to: date | None = Query(None),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(require_admin),
 ):
@@ -44,7 +49,12 @@ async def list_system_logs(
         query = query.where(models.SystemLog.created_at <= end_dt)
         count_query = count_query.where(models.SystemLog.created_at <= end_dt)
 
-    query = query.order_by(models.SystemLog.created_at.desc()).offset(skip).limit(limit)
+    L = models.SystemLog
+    fields = {"created_at": L.created_at, "level": L.level, "status_code": L.status_code,
+              "path": L.path, "user_email": L.user_email, "message": L.message}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[L.created_at.desc()], tiebreak=[L.created_at.desc(), L.id.desc()],
+    )).offset(skip).limit(limit)
 
     result = await db.execute(query)
     logs = result.scalars().all()

@@ -3,6 +3,7 @@ app/api/v1/endpoints/inventory.py — 서버 장비 재고 API (단건 등록 �
 """
 
 from datetime import date
+from app.core.sorting import order_by_clause
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -52,6 +53,8 @@ async def list_inventory(
     status_filter: str | None = Query(None, alias="status"),
     project_id: int | None = Query(None),
     location: str | None = Query(None),
+    sort: str | None = Query(None, description="정렬 필드"),
+    order: Literal["asc", "desc"] = Query("asc"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -75,7 +78,15 @@ async def list_inventory(
         query = query.where(models.ServerInventory.project_id == project_id)
         count_query = count_query.where(models.ServerInventory.project_id == project_id)
         
-    query = query.order_by(models.ServerInventory.created_at.desc()).offset(skip).limit(limit)
+    S = models.ServerInventory
+    project_name = (
+        select(models.Project.name).where(models.Project.id == S.project_id).scalar_subquery()
+    )
+    fields = {"in_date": S.in_date, "serial_tag": S.serial_tag, "model": S.model,
+              "status": S.status, "project_id": project_name, "created_at": S.created_at}
+    query = query.order_by(*order_by_clause(
+        sort, order, fields, default=[S.created_at.desc()], tiebreak=[S.serial_tag.asc(), S.id.asc()],
+    )).offset(skip).limit(limit)
     
     result = await db.execute(query)
     servers = result.scalars().all()

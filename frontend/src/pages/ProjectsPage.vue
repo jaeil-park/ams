@@ -62,12 +62,12 @@
         <thead class="bg-slate-50 select-none">
           <tr>
             <th class="px-6 py-3 w-10"></th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">PO 번호</th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">프로젝트명</th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">고객사</th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">담당자/연락처</th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">납품일정</th>
-            <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">상태</th>
+            <SortTh field="po_number" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">PO 번호</SortTh>
+            <SortTh field="name" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">프로젝트명</SortTh>
+            <SortTh field="customer" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">고객사</SortTh>
+            <SortTh field="manager" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">담당자/연락처</SortTh>
+            <SortTh field="scheduled_date" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">납품일정</SortTh>
+            <SortTh field="status" :state="sort" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">상태</SortTh>
             <th class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs">관리</th>
           </tr>
         </thead>
@@ -115,19 +115,19 @@
                 </span>
                 <span
                   v-else-if="proj.has_po === false && !proj.completion_exemptions?.PO_ATTACHED"
-                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-bold bg-amber-100 text-amber-700 align-middle"
+                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-bold bg-amber-100 text-amber-700 align-middle whitespace-nowrap inline-block"
                   title="발주 근거 문서(PO·발주서·계약서)가 첨부되지 않았습니다."
                 >
                   발주문서 미첨부
                 </span>
               </td>
               <td class="px-6 py-4 text-slate-700 font-semibold">{{ proj.name }}</td>
-              <td class="px-6 py-4 text-slate-500 font-semibold">{{ getCustomerName(proj.customer_id) }}</td>
+              <td class="px-6 py-4 text-slate-500 font-semibold whitespace-nowrap">{{ getCustomerName(proj.customer_id) }}</td>
               <td class="px-6 py-4 text-slate-500">
                 <div class="font-medium text-slate-700">{{ proj.manager || '-' }}</div>
-                <div class="text-3xs font-mono">{{ proj.phone || '-' }}</div>
+                <div class="text-3xs font-mono whitespace-nowrap">{{ proj.phone || '-' }}</div>
               </td>
-              <td class="px-6 py-4 text-slate-500 font-mono">{{ proj.scheduled_date || '-' }}</td>
+              <td class="px-6 py-4 text-slate-500 font-mono whitespace-nowrap">{{ proj.scheduled_date || '-' }}</td>
               <!-- 상태: 클릭해서 바로 변경 -->
               <td class="px-6 py-4">
                 <button
@@ -144,7 +144,7 @@
                 </button>
               </td>
               <td class="px-6 py-4">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 whitespace-nowrap">
                   <AppButton variant="secondary" class="px-2 py-1 text-2xs" @click="openEditModal(proj)">수정</AppButton>
                   <AppButton variant="danger" class="px-2 py-1 text-2xs" @click="handleDelete(proj.id)">삭제</AppButton>
                 </div>
@@ -393,6 +393,8 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '@/utils/api'
+import SortTh from '@/components/common/SortTh.vue'
+import { nextSort, type SortState } from '@/utils/sort'
 import { useUiStore } from '@/stores/ui'
 import AppButton from '@/components/common/AppButton.vue'
 import AppBadge from '@/components/common/AppBadge.vue'
@@ -684,6 +686,7 @@ async function fetchProjects() {
     if (statusFilter.value) url += `&status=${statusFilter.value}`
     if (customerFilter.value) url += `&customer_id=${customerFilter.value}`
     if (yearFilter.value) url += `&year=${yearFilter.value}`
+    if (sort.value.key) url += `&sort=${sort.value.key}&order=${sort.value.order}`
 
     const res = await api.get(url)
     fetchStatusCounts()
@@ -828,5 +831,13 @@ async function handleDelete(id: number) {
     console.error(error)
     uiStore.addToast('프로젝트 삭제 실패', 'error')
   }
+}
+
+// ─── 열 정렬 (서버에서 정렬, 머리글을 누를 때마다 오름/내림 전환) ───
+const sort = ref<SortState>({ key: null, order: 'asc' })
+function onSort(field: string) {
+  sort.value = nextSort(sort.value, field)
+  page.value = 1
+  fetchProjects()
 }
 </script>

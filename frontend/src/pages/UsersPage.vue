@@ -175,13 +175,14 @@ const confirmDelete = async (user: User) => {
       <AppTable
         :items="users"
         :columns="[
-          { key: 'email', label: '이메일 계정' },
-          { key: 'name', label: '이름' },
-          { key: 'role', label: '권한' },
-          { key: 'is_active', label: '상태' },
+          { key: 'email', label: '이메일 계정', sortable: true },
+          { key: 'name', label: '이름', sortable: true },
+          { key: 'role', label: '권한', sortable: true },
+          { key: 'is_active', label: '상태', sortable: true },
           { key: 'actions', label: '' }
         ]"
         :loading="loading"
+        local-sort
       >
         <!-- Cell: Email -->
         <template #email="{ item }">

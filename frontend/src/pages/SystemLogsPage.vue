@@ -38,12 +38,12 @@
         <table class="min-w-full text-sm">
           <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40">일시</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24">레벨</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24">상태코드</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider">요청</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40">사용자</th>
-              <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider">메시지</th>
+              <SortTh field="created_at" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40" @sort="onSort">일시</SortTh>
+              <SortTh field="level" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24" @sort="onSort">레벨</SortTh>
+              <SortTh field="status_code" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-24" @sort="onSort">상태코드</SortTh>
+              <SortTh field="path" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider" @sort="onSort">요청</SortTh>
+              <SortTh field="user_email" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-40" @sort="onSort">사용자</SortTh>
+              <SortTh field="message" :state="sort" class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider" @sort="onSort">메시지</SortTh>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -106,6 +106,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '@/utils/api'
+import SortTh from '@/components/common/SortTh.vue'
+import { nextSort, sortParams, type SortState } from '@/utils/sort'
 import AppPagination from '@/components/common/AppPagination.vue'
 
 const logs = ref<any[]>([])
@@ -135,6 +137,7 @@ async function fetchLogs() {
     if (filters.value.level) params.level = filters.value.level
     if (filters.value.date_from) params.date_from = filters.value.date_from
     if (filters.value.date_to) params.date_to = filters.value.date_to
+    Object.assign(params, sortParams(sort.value))
 
     const res = await api.get('/system-logs', { params })
     logs.value = res.data.data || []
@@ -180,5 +183,13 @@ function formatDate(d: string) {
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit'
   })
+}
+
+// ─── 열 정렬 (서버에서 정렬, 머리글을 누를 때마다 오름/내림 전환) ───
+const sort = ref<SortState>({ key: null, order: 'asc' })
+function onSort(field: string) {
+  sort.value = nextSort(sort.value, field)
+  currentPage.value = 1
+  fetchLogs()
 }
 </script>
