@@ -321,15 +321,15 @@ async def send_now(db: AsyncSession) -> models.ReportDispatch:
                               recipients=settings.PART_REPORT_TO[:500], attempts=1)
     db.add(d)
     await db.commit()
+    dispatch_id = d.id  # rollback 뒤에는 d 의 속성을 읽을 수 없으므로 미리 잡아 둔다
     try:
         count = await _build_and_send(db, key, now)
     except Exception as e:
         await db.rollback()
-        await _finish(db, d.id, now, ok=False, error=str(e))
+        await _finish(db, dispatch_id, now, ok=False, error=str(e))
         raise
-    await _finish(db, d.id, now, ok=True, count=count)
-    await db.refresh(d)
-    return d
+    await _finish(db, dispatch_id, now, ok=True, count=count)
+    return await db.get(models.ReportDispatch, dispatch_id)
 
 
 async def scheduler_loop(stop: asyncio.Event) -> None:

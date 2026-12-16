@@ -163,3 +163,30 @@ def test_scheduled_retries_after_failure(monkeypatch):
 def test_not_sent_without_smtp(monkeypatch):
     monkeypatch.setattr(settings, "SMTP_HOST", "")
     assert asyncio.run(part_report.run_scheduled(kst(2026, 12, 25))) is None
+
+
+def test_send_now_failure_keeps_real_error(monkeypatch):
+    """수동 발송이 실패하면 SMTP 오류 그대로 올리고 FAILED 로 기록한다 (rollback 뒤 속성 접근 회귀 방지)."""
+    async def go(factory):
+        async with factory() as db:
+            try:
+                await part_report.send_now(db)
+            except RuntimeError as e:
+                err = str(e)
+        async with factory() as db:
+            row = (await db.execute(select(models.ReportDispatch))).scalar_one()
+        return err, row
+
+    (err, row), _ = run(go, monkeypatch, fail=True)
+    assert "SMTP 연결 실패" in err
+    assert row.status == "FAILED" and "SMTP" in row.error
+
+
+def test_send_now_success(monkeypatch):
+    async def go(factory):
+        async with factory() as db:
+            d = await part_report.send_now(db)
+            return d.status, d.item_count
+
+    (status, count), sent = run(go, monkeypatch)
+    assert status == "SENT" and count == 1 and len(sent) == 1
