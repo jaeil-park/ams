@@ -42,7 +42,7 @@
         <table class="min-w-full divide-y divide-slate-200 text-sm">
           <thead class="bg-slate-50 select-none">
             <tr>
-              <SortTh field="used_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-28" @sort="onSort">출고일자</SortTh>
+              <SortTh field="used_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs whitespace-nowrap" @sort="onSort">출고일자</SortTh>
               <SortTh field="part" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs" @sort="onSort">파트</SortTh>
               <SortTh field="category" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-24" @sort="onSort">구분</SortTh>
               <SortTh field="qty" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider text-xs w-20" @sort="onSort">수량</SortTh>
@@ -62,7 +62,7 @@
               </td>
             </tr>
             <tr v-for="item in usages" :key="item.id" class="hover:bg-slate-50 transition-colors">
-              <td class="px-4 py-3 font-mono text-slate-500">{{ item.used_date }}</td>
+              <td class="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">{{ item.used_date }}</td>
               <td class="px-4 py-3">
                 <button
                   type="button"
@@ -79,9 +79,9 @@
                   {{ item.category || '미분류' }}
                 </span>
               </td>
-              <td class="px-4 py-3 font-bold text-slate-800">{{ item.qty }} 개</td>
-              <td class="px-4 py-3 text-slate-600 font-medium">{{ item.customer_name || '-' }}</td>
-              <td class="px-4 py-3 font-mono text-slate-500">{{ item.po_number || '-' }}</td>
+              <td class="px-4 py-3 font-bold text-slate-800 whitespace-nowrap">{{ item.qty }} 개</td>
+              <td class="px-4 py-3 text-slate-600 font-medium whitespace-nowrap">{{ item.customer_name || '-' }}</td>
+              <td class="px-4 py-3 font-mono text-slate-500 whitespace-nowrap">{{ item.po_number || '-' }}</td>
               <td class="px-4 py-3 text-slate-500">{{ item.location || '-' }}</td>
               <td class="px-4 py-3 text-slate-500">{{ item.reason || '-' }}</td>
             </tr>

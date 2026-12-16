@@ -53,11 +53,20 @@ def build_message(*, to: list[str], subject: str, body: str, attachments: list[A
     return msg
 
 
-def _send_sync(msg: EmailMessage) -> None:
+def _tls_context(legacy: bool) -> ssl.SSLContext:
+    """legacy=True 는 TLS 1.0/1.1 과 오래된 암호군을 허용한다 (구형 메일 서버용). 인증서 검증은 그대로 한다."""
+    ctx = ssl.create_default_context()
+    if legacy:
+        ctx.minimum_version = ssl.TLSVersion.TLSv1
+        ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+        ctx.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0)
+    return ctx
+
+
+def _send_once(msg: EmailMessage, ctx: ssl.SSLContext) -> None:
     host, port = settings.SMTP_HOST, settings.SMTP_PORT
     security = (settings.SMTP_SECURITY or "starttls").lower()
     timeout = settings.SMTP_TIMEOUT_SEC
-    ctx = ssl.create_default_context()
     if security == "ssl":
         server: smtplib.SMTP = smtplib.SMTP_SSL(host, port, timeout=timeout, context=ctx)
     else:
@@ -75,6 +84,43 @@ def _send_sync(msg: EmailMessage) -> None:
             server.quit()
         except Exception:  # noqa: BLE001 — 이미 끊긴 연결
             pass
+
+
+def _hint(exc: BaseException) -> str:
+    security = (settings.SMTP_SECURITY or "starttls").lower()
+    port = settings.SMTP_PORT
+    if isinstance(exc, ssl.SSLError):
+        if "WRONG_VERSION_NUMBER" in str(exc):
+            return f"포트 {port}는 암호화 없이 시작하는 포트입니다. SMTP_SECURITY=starttls 로 바꿔 보세요"
+        return (f"TLS 연결이 끊겼습니다 (현재 SMTP_SECURITY={security}, SMTP_PORT={port}). "
+                "465 포트는 ssl, 587 포트는 starttls 가 맞는지 확인하세요")
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        return "계정 또는 비밀번호가 거부되었습니다. 메일 호스팅에서 외부 SMTP 사용이 허용되어 있는지도 확인하세요"
+    if isinstance(exc, (TimeoutError, OSError)) and not isinstance(exc, smtplib.SMTPException):
+        return f"메일 서버 {settings.SMTP_HOST}:{port} 에 연결하지 못했습니다. 포트와 방화벽을 확인하세요"
+    return ""
+
+
+def _send_sync(msg: EmailMessage) -> None:
+    try:
+        _send_once(msg, _tls_context(legacy=False))
+        return
+    except ssl.SSLError as exc:
+        if "WRONG_VERSION_NUMBER" in str(exc):
+            raise RuntimeError(f"{exc} ({_hint(exc)})") from exc
+        logger.warning("SMTP TLS 협상 실패, 구형 TLS 허용으로 재시도: %s", exc)
+        first = exc
+    except Exception as exc:  # noqa: BLE001
+        hint = _hint(exc)
+        if hint:
+            raise RuntimeError(f"{exc} ({hint})") from exc
+        raise
+    try:
+        _send_once(msg, _tls_context(legacy=True))
+        logger.warning("SMTP 서버가 구형 TLS 만 지원합니다. 구형 TLS 로 발송했습니다")
+    except Exception as exc:  # noqa: BLE001
+        hint = _hint(exc) or _hint(first)
+        raise RuntimeError(f"{exc} ({hint})" if hint else str(exc)) from exc
 
 
 async def send_mail(*, to: list[str], subject: str, body: str, attachments: list[Attachment] | None = None) -> None:

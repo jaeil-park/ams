@@ -54,7 +54,7 @@
         </div>
 
         <!-- 수기 입력 폼 -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 pt-1">
           <div>
             <label class="block text-3xs font-bold text-slate-400 uppercase tracking-wider mb-1">시작일</label>
             <input
@@ -71,7 +71,7 @@
               class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
-          <div class="flex items-end gap-2">
+          <div class="flex items-end gap-2 whitespace-nowrap">
             <AppButton
               variant="secondary"
               class="text-3xs px-3 py-1.5 shrink-0"
@@ -83,7 +83,7 @@
             </AppButton>
             <AppButton
               variant="primary"
-              class="text-3xs px-4 py-1.5 shrink-0 w-full"
+              class="text-3xs px-4 py-1.5 shrink-0"
               :loading="warrantyLoading"
               @click="saveWarranty"
             >

@@ -109,16 +109,16 @@
           <table class="min-w-full text-xs">
             <thead class="bg-surface-2 sticky top-0">
               <tr class="text-left text-ink-3">
-                <th class="px-3 py-2">구성 항목</th>
-                <th class="px-3 py-2">파트넘버</th>
-                <th class="px-3 py-2">파트 설명</th>
-                <th class="px-3 py-2 text-right">수량</th>
+                <th class="px-3 py-2 whitespace-nowrap">구성 항목</th>
+                <th class="px-3 py-2 whitespace-nowrap">파트넘버</th>
+                <th class="px-3 py-2 whitespace-nowrap">파트 설명</th>
+                <th class="px-3 py-2 text-right whitespace-nowrap">수량</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-line">
               <tr v-for="(c, i) in dell.components" :key="i">
                 <td class="px-3 py-1.5">{{ c.item_description || c.item_number || '-' }}</td>
-                <td class="px-3 py-1.5 font-mono">{{ c.part_number || '-' }}</td>
+                <td class="px-3 py-1.5 font-mono whitespace-nowrap">{{ c.part_number || '-' }}</td>
                 <td class="px-3 py-1.5 text-ink-3">{{ c.part_description || '-' }}</td>
                 <td class="px-3 py-1.5 text-right tabular-nums">{{ c.qty ?? '-' }}</td>
               </tr>
@@ -152,7 +152,7 @@ const title = computed(() => (data.value ? `서버 상세 · ${s.value.serial_ta
 
 const disks = computed(() =>
   [1, 2, 3, 4, 5]
-    .map((n) => ({ n, spec: s.value[`disk${n}_spec`], qty: s.value[`disk${n}_qty`], raid: s.value[`disk${n}_raid`] }))
+    .map((n) => ({ n, spec: String(s.value[`disk${n}_spec`] ?? '').replace(/^[\s,]+|[\s,]+$/g, ''), qty: s.value[`disk${n}_qty`], raid: s.value[`disk${n}_raid`] }))
     .filter((d) => d.spec))
 
 const hasSpec = computed(() => {
