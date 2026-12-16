@@ -24,6 +24,20 @@
           <AppSearch v-model="search" placeholder="프로젝트명 또는 PO 번호 검색..." @search="handleSearch" />
         </div>
 
+        <div class="flex items-center gap-4">
+        <!-- Year Filter (납품일정 기준, 비어 있으면 등록일) -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 font-semibold" title="납품일정 기준 (납품일정이 없으면 등록일)">연도:</span>
+          <select
+            v-model="yearFilter"
+            class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            @change="handleSearch(search)"
+          >
+            <option value="">전체 연도</option>
+            <option v-for="y in yearOptions" :key="y" :value="String(y)">{{ y }}년</option>
+          </select>
+        </div>
+
         <!-- Customer Filter -->
         <div class="flex items-center gap-2">
           <span class="text-xs text-slate-400 font-semibold">고객사:</span>
@@ -37,6 +51,7 @@
               {{ c.name }}
             </option>
           </select>
+        </div>
         </div>
       </div>
     </div>
@@ -515,6 +530,7 @@ async function fetchStatusCounts() {
     const params: any = {}
     if (search.value) params.search = search.value
     if (customerFilter.value) params.customer_id = customerFilter.value
+    if (yearFilter.value) params.year = yearFilter.value
     const res = await api.get('/projects/status-counts', { params })
     statusCounts.value = res.data.data || {}
   } catch (error) {
@@ -522,6 +538,18 @@ async function fetchStatusCounts() {
   }
 }
 const customerFilter = ref('')
+// 연도 필터: 기본은 올해. 대시보드 등에서 검색어로 넘어오면 전체 연도에서 찾는다
+const yearFilter = ref(String(new Date().getFullYear()))
+const yearOptions = ref<number[]>([new Date().getFullYear()])
+
+async function fetchYearOptions() {
+  try {
+    const res = await api.get('/projects/years')
+    yearOptions.value = res.data.data || yearOptions.value
+  } catch (error) {
+    console.error('프로젝트 연도 목록 조회 실패:', error)
+  }
+}
 const page = ref(1)
 const limit = ref(10)
 const totalPages = ref(1)
@@ -624,6 +652,7 @@ async function addAndApplyContact() {
 
 onMounted(() => {
   applyRouteQuery()
+  fetchYearOptions()
   fetchProjects()
   fetchActiveCustomers()
   // 상태 변경 메뉴는 바깥을 누르면 닫는다
@@ -638,7 +667,11 @@ onUnmounted(() => {
 function applyRouteQuery() {
   const q = route.query
   if (typeof q.status === 'string' && q.status) statusFilter.value = q.status
-  if (typeof q.search === 'string' && q.search) search.value = q.search
+  if (typeof q.search === 'string' && q.search) {
+    search.value = q.search
+    yearFilter.value = ''
+  }
+  if (typeof q.year === 'string') yearFilter.value = q.year
 }
 
 async function fetchProjects() {
@@ -648,6 +681,7 @@ async function fetchProjects() {
     if (search.value) url += `&search=${encodeURIComponent(search.value)}`
     if (statusFilter.value) url += `&status=${statusFilter.value}`
     if (customerFilter.value) url += `&customer_id=${customerFilter.value}`
+    if (yearFilter.value) url += `&year=${yearFilter.value}`
 
     const res = await api.get(url)
     fetchStatusCounts()

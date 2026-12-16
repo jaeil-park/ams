@@ -365,4 +365,5 @@
 - [x] `/parts/report/xlsx`(다운로드) · `/parts/report/status` · `/parts/report/send`(관리자 수동 발송)
 - [x] 파트 재고 화면: 열 머리글 정렬(구분·모델명·파트넘버·수량·상태·보관 위치, 서버 정렬), 엑셀 다운로드, 재고 보고 메일 창
 - [x] 테스트 9건 (일정 계산, 집계·엑셀, 중복 방지, 재시도)
+- [x] 프로젝트 관리: 연도 드롭다운 (납품일정 기준, 없으면 등록일 / 기본 올해) — `/projects/years`, `year` 파라미터, 상태 탭 건수도 연도 반영
 - [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인

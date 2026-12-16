@@ -2,11 +2,11 @@
 app/api/v1/endpoints/projects.py — 프로젝트 API
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select, func, update as sa_update
+from sqlalchemy import extract, select, func, update as sa_update
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Literal
 
@@ -104,6 +104,25 @@ async def _sync_server_status_with_project(
     return result.rowcount or 0
 
 
+def _project_year():
+    """연도 분류 기준: 납품일정(scheduled_date), 비어 있으면 등록일."""
+    return extract("year", func.coalesce(models.Project.scheduled_date, func.date(models.Project.created_at)))
+
+
+@router.get("/years", response_model=ResponseEnvelope[list[int]])
+async def list_project_years(
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """연도 드롭다운용: 프로젝트가 있는 연도 목록 (최근 연도부터, 올해는 항상 포함)"""
+    year = _project_year()
+    rows = (await db.execute(
+        select(year).where(models.Project.is_deleted == False).distinct()  # noqa: E712
+    )).scalars().all()
+    years = {int(y) for y in rows if y is not None} | {date.today().year}
+    return ResponseEnvelope(data=sorted(years, reverse=True))
+
+
 @router.get("", response_model=ResponseEnvelope[list[schemas.project.ProjectOut]])
 async def list_projects(
     page: int = Query(1, ge=1),
@@ -111,10 +130,11 @@ async def list_projects(
     search: str | None = Query(None),
     status_filter: Literal["WAITING", "IN_PROGRESS", "COMPLETED"] | None = Query(None, alias="status"),
     customer_id: int | None = Query(None),
+    year: int | None = Query(None, ge=2000, le=2100, description="납품일정 연도 (없으면 등록일 연도)"),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    """프로젝트 목록 조회 (검색 및 고객사 ID 필터 탑재)"""
+    """프로젝트 목록 조회 (검색·고객사·납품일정 연도 필터)"""
     skip = (page - 1) * limit
     
     query = select(models.Project).where(models.Project.is_deleted == False)
@@ -132,6 +152,10 @@ async def list_projects(
     if customer_id:
         query = query.where(models.Project.customer_id == customer_id)
         count_query = count_query.where(models.Project.customer_id == customer_id)
+
+    if year:
+        query = query.where(_project_year() == year)
+        count_query = count_query.where(_project_year() == year)
         
     query = query.order_by(models.Project.created_at.desc()).offset(skip).limit(limit)
     
@@ -213,6 +237,7 @@ async def create_project(
 async def get_project_status_counts(
     search: str | None = Query(None),
     customer_id: int | None = Query(None),
+    year: int | None = Query(None, ge=2000, le=2100),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -231,6 +256,8 @@ async def get_project_status_counts(
         )
     if customer_id:
         query = query.where(models.Project.customer_id == customer_id)
+    if year:
+        query = query.where(_project_year() == year)
 
     result = await db.execute(query)
     counts = {s: 0 for s in ("WAITING", "IN_PROGRESS", "COMPLETED")}
