@@ -22,6 +22,7 @@ class UserUpdate(BaseModel):
 # 응답 스키마
 class UserOut(UserBase):
     id: int
+    auth_source: str = "LOCAL"
 
     class Config:
         from_attributes = True

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import api from '@/utils/api'
 import { useUiStore } from '@/stores/ui'
+import { useAuthStore } from '@/stores/auth'
 import { Plus, Edit2, ShieldAlert, KeyRound, ShieldCheck, Mail, User as UserIcon, Trash2 } from '@lucide/vue'
 
 import AppTable from '@/components/common/AppTable.vue'
@@ -15,9 +16,12 @@ interface User {
   name: string
   role: string
   is_active: boolean
+  auth_source: 'LOCAL' | 'NAS'
 }
 
 const uiStore = useUiStore()
+const authStore = useAuthStore()
+const nasLogin = ref(false)
 
 const loading = ref(true)
 const users = ref<User[]>([])
@@ -35,14 +39,47 @@ const fetchUsers = async () => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   fetchUsers()
+  try {
+    nasLogin.value = !!(await api.get('/auth/config')).data.data?.nas_login
+  } catch { /* 안내만 숨겨진다 */ }
 })
+
+// ─── 수동 계정 정리 ─────────────────────────────────────
+const showCleanup = ref(false)
+const cleaning = ref(false)
+const cleanupIds = ref<number[]>([])
+const localUsers = computed(() => users.value.filter(u => u.auth_source === 'LOCAL'))
+const signedInWithNas = computed(() => users.value.find(u => u.id === authStore.user?.id)?.auth_source === 'NAS')
+const keepsAdmin = computed(() => localUsers.value.some(u => u.role === 'ADMIN' && u.is_active && !cleanupIds.value.includes(u.id)))
+
+const openCleanup = () => {
+  // 비상용으로 남길 관리자 1개(가장 먼저 만든 계정)만 빼고 모두 선택해 둔다
+  const keep = [...localUsers.value].sort((a, b) => a.id - b.id).find(u => u.role === 'ADMIN' && u.is_active)
+  cleanupIds.value = localUsers.value.filter(u => u.id !== keep?.id).map(u => u.id)
+  showCleanup.value = true
+}
+
+const runCleanup = async () => {
+  cleaning.value = true
+  try {
+    const { data } = await api.post('/users/cleanup', { user_ids: cleanupIds.value })
+    uiStore.addToast(`${data.data.deleted}개 계정을 삭제했습니다.`, 'success')
+    showCleanup.value = false
+  } catch (error: any) {
+    uiStore.addToast(error.response?.data?.detail || '계정 정리에 실패했습니다.', 'error')
+  } finally {
+    cleaning.value = false
+    fetchUsers()
+  }
+}
 
 // Modal State
 const showModal = ref(false)
 const modalType = ref<'create' | 'edit'>('create')
 const formData = ref({
+  auth_source: 'LOCAL' as User['auth_source'],
   id: 0,
   email: '',
   name: '',
@@ -54,6 +91,7 @@ const formData = ref({
 const openCreateModal = () => {
   modalType.value = 'create'
   formData.value = {
+    auth_source: 'LOCAL',
     id: 0,
     email: '',
     name: '',
@@ -67,6 +105,7 @@ const openCreateModal = () => {
 const openEditModal = (user: User) => {
   modalType.value = 'edit'
   formData.value = {
+    auth_source: user.auth_source,
     id: user.id,
     email: user.email,
     name: user.name,
@@ -136,9 +175,9 @@ const confirmDeactivate = async (user: User) => {
   }
 }
 
-// Delete (Hard Delete)
+// Delete (이력에 남은 이름은 유지)
 const confirmDelete = async (user: User) => {
-  if (confirm(`정말로 '${user.name}' 사용자를 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`)) {
+  if (confirm(`정말로 '${user.name}' 계정을 삭제하시겠습니까?\n프로젝트와 이력, 담당자 이름은 남지만 계정은 되돌릴 수 없습니다.`)) {
     try {
       await api.delete(`/users/${user.id}`)
       uiStore.addToast('사용자가 성공적으로 삭제되었습니다.', 'success')
@@ -163,19 +202,28 @@ const confirmDelete = async (user: User) => {
         <p class="mt-1 text-sm text-gray-500">시스템 접근이 가능한 계정을 생성하고 권한을 관리합니다.</p>
       </div>
       <div class="flex items-center gap-3">
-        <AppButton @click="openCreateModal">
+        <AppButton v-if="nasLogin && localUsers.length > 1" variant="danger-soft" @click="openCleanup">
+          <Trash2 class="w-4 h-4 mr-2" />
+          수동 계정 정리
+        </AppButton>
+        <AppButton :variant="nasLogin ? 'secondary' : 'primary'" @click="openCreateModal">
           <Plus class="w-4 h-4 mr-2" />
-          계정 생성
+          {{ nasLogin ? '비상용 계정 생성' : '계정 생성' }}
         </AppButton>
       </div>
     </div>
+
+    <p v-if="nasLogin" class="text-xs text-ink-3">
+      직원은 NAS 아이디로 로그인합니다. 처음 로그인한 계정은 비활성으로 등록되니 이름과 권한을 확인하고 활성화해 주세요.
+    </p>
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       <AppTable
         :items="users"
         :columns="[
-          { key: 'email', label: '이메일 계정', sortable: true },
+          { key: 'email', label: '계정', sortable: true },
+          { key: 'auth_source', label: '로그인 방식', sortable: true },
           { key: 'name', label: '이름', sortable: true },
           { key: 'role', label: '권한', sortable: true },
           { key: 'is_active', label: '상태', sortable: true },
@@ -192,6 +240,10 @@ const confirmDelete = async (user: User) => {
           </div>
         </template>
         
+        <template #auth_source="{ item }">
+          {{ item.auth_source === 'NAS' ? 'NAS' : 'AMS 비밀번호' }}
+        </template>
+
         <!-- Cell: Name -->
         <template #name="{ item }">
           <div class="flex items-center text-gray-600">
@@ -242,16 +294,16 @@ const confirmDelete = async (user: User) => {
       <form @submit.prevent="submitForm" class="space-y-4">
         <!-- Email -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">이메일 주소</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">{{ formData.auth_source === 'NAS' ? 'NAS 아이디' : '이메일 주소' }}</label>
           <input
             v-model="formData.email"
-            type="email"
+            :type="formData.auth_source === 'NAS' ? 'text' : 'email'"
             required
             :disabled="modalType === 'edit'"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
             placeholder="user@ams.dev"
           />
-          <p v-if="modalType === 'edit'" class="mt-1 text-xs text-gray-500">이메일은 수정할 수 없습니다.</p>
+          <p v-if="modalType === 'edit'" class="mt-1 text-xs text-gray-500">계정은 수정할 수 없습니다.</p>
         </div>
 
         <!-- Name -->
@@ -267,7 +319,8 @@ const confirmDelete = async (user: User) => {
         </div>
 
         <!-- Password -->
-        <div>
+        <p v-if="formData.auth_source === 'NAS'" class="text-xs text-ink-3">비밀번호는 NAS에서 관리합니다.</p>
+        <div v-else>
           <label class="block text-sm font-medium text-gray-700 mb-1">
             비밀번호
             <span v-if="modalType === 'edit'" class="text-gray-400 font-normal">(변경할 경우에만 입력)</span>
@@ -320,6 +373,33 @@ const confirmDelete = async (user: User) => {
           </AppButton>
         </div>
       </form>
+    </AppModal>
+
+    <!-- 수동 계정 정리 -->
+    <AppModal :is-open="showCleanup" title="수동 계정 정리" @close="showCleanup = false">
+      <div class="space-y-4 text-sm text-ink-2">
+        <p>선택한 계정을 삭제합니다. 프로젝트와 이력, 담당자 이름은 그대로 남지만 <b>계정은 되돌릴 수 없습니다.</b></p>
+        <p v-if="!signedInWithNas" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-amber-700 dark:text-amber-300">
+          NAS 계정으로 로그인한 관리자만 실행할 수 있습니다. NAS 아이디로 다시 로그인해 주세요.
+        </p>
+        <ul class="max-h-80 overflow-y-auto divide-y divide-line rounded-lg border border-line">
+          <li v-for="u in localUsers" :key="u.id">
+            <label class="flex items-center gap-3 px-3 py-2 cursor-pointer">
+              <input v-model="cleanupIds" type="checkbox" :value="u.id" />
+              <span class="min-w-0 flex-1 truncate">{{ u.name }} <span class="text-ink-4">{{ u.email }}</span></span>
+              <span class="shrink-0 text-xs text-ink-4">{{ u.role === 'ADMIN' ? '관리자' : '일반' }} · {{ u.is_active ? '활성' : '비활성' }}</span>
+            </label>
+          </li>
+        </ul>
+        <p v-if="!keepsAdmin" class="text-rose-500">NAS 장애에 대비해 활성 관리자 계정을 하나 이상 남겨 주세요.</p>
+        <p v-else class="text-xs text-ink-4">선택하지 않은 계정은 NAS가 멈췄을 때 쓰는 비상용으로 남습니다.</p>
+        <div class="flex justify-end gap-3 border-t border-line pt-4">
+          <AppButton variant="secondary" :disabled="cleaning" @click="showCleanup = false">취소</AppButton>
+          <AppButton variant="danger" :loading="cleaning" :disabled="!signedInWithNas || !keepsAdmin || !cleanupIds.length" @click="runCleanup">
+            {{ cleanupIds.length }}개 계정 삭제
+          </AppButton>
+        </div>
+      </div>
     </AppModal>
   </div>
 </template>

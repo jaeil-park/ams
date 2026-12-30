@@ -31,8 +31,8 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
 
-    // 401 Unauthorized — 토큰 갱신 시도
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // 401 Unauthorized — 토큰 갱신 시도 (로그인 실패 자체는 화면에서 안내한다)
+    if (error.response?.status === 401 && !originalRequest.url?.includes('/auth/login') && !originalRequest._retry) {
       originalRequest._retry = true
 
       const refreshToken = localStorage.getItem('refresh_token')

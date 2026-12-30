@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440   # 24h
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    # ─── NAS(Synology DSM) 로그인 ────────────────
+    # 비우면 NAS 로그인 꺼짐. AMS 가 도는 NAS 의 DSM 주소 (예: http://192.168.0.22:5000)
+    NAS_AUTH_URL: str = ""
+    # https + IP 주소면 인증서 이름이 맞지 않는다. 같은 NAS 안에서 접속할 때만 false 로 둔다
+    NAS_AUTH_VERIFY_TLS: bool = True
+
     # ─── CORS ────────────────────────────────────
     FRONTEND_URL: str = "http://localhost:5173"
 

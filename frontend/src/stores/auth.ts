@@ -18,12 +18,13 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === 'ADMIN')
 
-  async function login(email: string, password: string) {
+  async function login(email: string, password: string, otpCode = '') {
     loading.value = true
     try {
       const formData = new URLSearchParams()
       formData.append('username', email)  // OAuth2PasswordRequestForm
       formData.append('password', password)
+      if (otpCode) formData.append('otp_code', otpCode)
 
       const response = await api.post('/auth/login', formData, {
         headers: {

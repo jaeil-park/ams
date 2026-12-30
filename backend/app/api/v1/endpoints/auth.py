@@ -2,10 +2,12 @@
 app/api/v1/endpoints/auth.py — JWT 로그인 및 사용자 인증 엔드포인트
 """
 
-from datetime import timedelta
-from fastapi import APIRouter, Depends, HTTPException, status
+import secrets
+
+from fastapi import APIRouter, Depends, Form, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import AliasChoices, BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -14,6 +16,8 @@ from app.core.deps import get_db, get_current_user
 from app.core.config import settings
 from app.models.user import User
 from app.schemas.common import ResponseEnvelope
+from app.services import login_throttle
+from app.services.nas_auth import NasAuthError, nas_login_enabled, verify_nas_login
 
 router = APIRouter()
 
@@ -30,22 +34,71 @@ class RefreshRequest(BaseModel):
     )
 
 
+@router.get("/config")
+async def auth_config():
+    """로그인 화면이 어떤 안내를 보일지 결정하는 값 (로그인 전 공개)"""
+    return ResponseEnvelope(data={"nas_login": nas_login_enabled()})
+
+
+async def _login_nas(db: AsyncSession, account: str, password: str, otp_code: str) -> User:
+    """NAS 가 확인해 준 계정의 AMS 사용자. 처음이면 승인 대기(비활성)로 등록한다."""
+    try:
+        await verify_nas_login(account, password, otp_code)
+    except NasAuthError as exc:
+        if exc.counts:
+            await login_throttle.record_failure(db, account)
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail,
+                            headers={"X-Auth-Reason": exc.reason})
+
+    await login_throttle.clear(db, account)
+    user = (await db.execute(select(User).where(User.email == account))).scalars().first()
+    if user is None:
+        user = User(email=account, name=account, role="USER", is_active=False, auth_source="NAS",
+                    password_hash=security.get_password_hash(secrets.token_urlsafe(32)))
+        db.add(user)
+        try:
+            await db.commit()
+        except IntegrityError:   # 같은 계정의 첫 로그인이 동시에 들어온 경우
+            await db.rollback()
+            user = (await db.execute(select(User).where(User.email == account))).scalars().one()
+    if not user.is_active:
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="NAS 계정은 확인되었습니다. AMS 관리자가 사용자 관리에서 계정을 활성화하면 로그인할 수 있습니다.",
+            headers={"X-Auth-Reason": "PENDING"},
+        )
+    return user
+
+
 @router.post("/login")
 async def login(
     db: AsyncSession = Depends(get_db),
     form_data: OAuth2PasswordRequestForm = Depends(),
+    otp_code: str = Form(""),
 ):
     """
     이메일과 비밀번호로 로그인하여 Access 및 Refresh Token을 획득합니다.
     (OAuth2 규격 준수를 위해 username 필드를 이메일로 활용합니다)
     """
-    result = await db.execute(select(User).where(User.email == form_data.username))
+    username = form_data.username.strip()
+    account = username.lower()[:255]
+    if await login_throttle.is_locked(db, account):
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="로그인에 여러 번 실패해 잠겼습니다. 15분 뒤 다시 시도하세요.")
+
+    result = await db.execute(select(User).where(
+        User.email == username, User.auth_source == "LOCAL", User.deleted_at.is_(None)))
     user = result.scalars().first()
-    
-    if not user or not security.verify_password(form_data.password, user.password_hash):
+
+    # @ 가 없는 아이디는 NAS 계정, 이메일은 AMS 자체(비상용) 계정
+    if user is None and nas_login_enabled() and "@" not in username:
+        user = await _login_nas(db, account, form_data.password, otp_code.strip())
+    elif not user or not security.verify_password(form_data.password, user.password_hash):
+        await login_throttle.record_failure(db, account)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="이메일 또는 비밀번호가 올바르지 않습니다.",
+            detail="아이디 또는 비밀번호가 올바르지 않습니다.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     if not user.is_active:
@@ -54,6 +107,7 @@ async def login(
             detail="비활성화된 사용자 계정입니다."
         )
         
+    await login_throttle.clear(db, account)
     access_token = security.create_access_token(data={"sub": user.email})
     refresh_token = security.create_refresh_token(data={"sub": user.email})
     
