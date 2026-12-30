@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-1 border-b border-line select-none overflow-x-auto">
+  <div class="flex items-center gap-1 border-b border-line select-none overflow-x-auto overflow-y-hidden">
     <button
       v-for="tab in tabs"
       :key="tab.value"

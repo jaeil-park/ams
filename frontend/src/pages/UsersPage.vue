@@ -204,7 +204,7 @@ const confirmDelete = async (user: User) => {
         <template #role="{ item }">
           <div class="flex items-center gap-1.5" :class="item.role === 'ADMIN' ? 'text-indigo-600 font-medium' : 'text-gray-600'">
             <ShieldCheck v-if="item.role === 'ADMIN'" class="w-4 h-4" />
-            <span v-else class="w-4 h-4 rounded-full bg-gray-100 flex items-center justify-center text-[10px] text-gray-500 font-bold">U</span>
+            <span v-else class="w-4 h-4 rounded-full bg-gray-100 flex items-center justify-center text-[12.5px] text-gray-500 font-bold">U</span>
             {{ item.role === 'ADMIN' ? '관리자' : '일반 사용자' }}
           </div>
         </template>

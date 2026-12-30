@@ -135,7 +135,7 @@
       <!-- 5. History / Logs Section -->
       <div>
         <h4 class="font-bold text-slate-800 mb-2 pb-1 border-b border-slate-100">장비 실측 히스토리 기록</h4>
-        <div v-if="server.history && Object.keys(server.history).length > 0" class="bg-slate-50 p-3 rounded border border-slate-200 font-mono text-slate-600 max-h-[120px] overflow-y-auto">
+        <div v-if="server.history && Object.keys(server.history).length > 0" class="bg-slate-50 p-3 rounded border border-slate-200 font-mono text-slate-600 max-h-[150px] overflow-y-auto">
           <pre class="whitespace-pre-wrap">{{ JSON.stringify(server.history, null, 2) }}</pre>
         </div>
         <div v-else class="text-slate-400 font-medium text-center py-4 bg-slate-50 rounded border border-dashed border-slate-200">

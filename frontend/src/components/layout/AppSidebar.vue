@@ -3,17 +3,17 @@
     :class="[
       'relative flex flex-col z-20 shrink-0 border-r border-line bg-side transition-[width] duration-300',
       'dark:bg-[linear-gradient(180deg,#0a1020,#070b14)]',
-      uiStore.isSidebarOpen ? 'w-[240px]' : 'w-[68px]'
+      uiStore.isSidebarOpen ? 'w-[272px]' : 'w-[68px]'
     ]"
   >
     <!-- Brand -->
-    <RouterLink to="/" class="h-[58px] px-4 flex items-center gap-3 overflow-hidden whitespace-nowrap border-b border-line shrink-0">
+    <RouterLink to="/" class="h-[64px] px-4 flex items-center gap-3 overflow-hidden whitespace-nowrap border-b border-line shrink-0">
       <div class="h-9 w-9 shrink-0 rounded-[10px] grid place-items-center bg-white shadow-[0_0_24px_rgb(34_211_238/.35)] ring-1 ring-black/5">
         <img src="/favicon.svg" alt="ezenuri" class="h-6 w-6 object-contain" />
       </div>
       <div v-if="uiStore.isSidebarOpen" class="leading-tight">
-        <div class="text-[15px] font-extrabold tracking-wide text-ink">ezenuri <span class="text-brand">AMS</span></div>
-        <div class="text-[10px] font-bold tracking-[.18em] text-ink-4">ASSET OPERATIONS</div>
+        <div class="text-[18px] font-extrabold tracking-wide text-ink">ezenuri <span class="text-brand">AMS</span></div>
+        <div class="text-[12.5px] font-bold tracking-[.18em] text-ink-4">ASSET OPERATIONS</div>
       </div>
     </RouterLink>
 
@@ -22,7 +22,7 @@
       <template v-for="group in visibleGroups" :key="group.title">
         <div
           v-if="uiStore.isSidebarOpen"
-          class="px-2.5 pt-4 pb-1.5 text-[10.5px] font-bold tracking-[.16em] text-ink-4 select-none"
+          class="px-2.5 pt-4 pb-1.5 text-[13px] font-bold tracking-[.16em] text-ink-4 select-none"
         >{{ group.title }}</div>
         <div v-else class="my-3 mx-2 border-t border-line"></div>
         <ul class="space-y-0.5">
@@ -32,7 +32,7 @@
               v-bind="item.to ? { to: item.to } : { href: item.href, target: '_blank', rel: 'noopener' }"
               :title="uiStore.isSidebarOpen ? undefined : item.label"
               :class="[
-                'nav-item group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13.5px] font-medium transition-colors',
+                'nav-item group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[16px] font-medium transition-colors',
                 isActive(item) ? 'nav-active text-ink' : 'text-ink-3 hover:text-ink hover:bg-hover'
               ]"
             >
@@ -41,7 +41,7 @@
               <span
                 v-if="item.name === 'approvals' && pendingCount > 0"
                 :class="[
-                  'rounded-full bg-rose-500/20 text-rose-300 text-[10.5px] font-bold leading-none num',
+                  'rounded-full bg-rose-500/20 text-rose-300 text-[13px] font-bold leading-none num',
                   uiStore.isSidebarOpen ? 'px-1.5 py-1' : 'absolute -top-0.5 right-0.5 px-1 py-0.5'
                 ]"
               >{{ pendingCount > 9 ? '9+' : pendingCount }}</span>
@@ -52,7 +52,7 @@
           <li v-if="group.title === 'SHORTCUT' && docsUncRoot">
             <button
               type="button"
-              class="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-ink-3 hover:text-ink hover:bg-hover text-left"
+              class="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-[16px] font-medium text-ink-3 hover:text-ink hover:bg-hover text-left"
               title="납품문서 폴더 경로를 복사합니다 (탐색기 주소창에 붙여넣기)"
               @click="copyDocsRoot"
             >
@@ -66,11 +66,11 @@
 
     <!-- Footer -->
     <div class="shrink-0 border-t border-line p-3">
-      <div v-if="uiStore.isSidebarOpen" class="rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-[11px] text-ink-4 space-y-1">
+      <div v-if="uiStore.isSidebarOpen" class="rounded-lg border border-line bg-surface-2/60 px-3 py-2 text-[13.5px] text-ink-4 space-y-1">
         <div class="flex justify-between"><span>버전</span><span class="num text-ink-3">v{{ appVersion }}</span></div>
         <div class="flex justify-between"><span>테마</span><span class="text-ink-3">{{ themeStore.theme === 'dark' ? '다크' : '라이트' }}</span></div>
       </div>
-      <div v-else class="text-center text-[10px] num text-ink-4">v{{ appVersion }}</div>
+      <div v-else class="text-center text-[12.5px] num text-ink-4">v{{ appVersion }}</div>
     </div>
   </aside>
 </template>

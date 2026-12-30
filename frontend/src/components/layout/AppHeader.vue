@@ -1,5 +1,5 @@
 <template>
-  <header class="h-[58px] px-5 bg-surface/80 dark:bg-bg/70 backdrop-blur border-b border-line flex items-center justify-between gap-4 z-10 shrink-0">
+  <header class="h-[64px] px-5 bg-surface/80 dark:bg-bg/70 backdrop-blur border-b border-line flex items-center justify-between gap-4 z-10 shrink-0">
     <div class="flex items-center gap-4">
       <!-- Toggle Sidebar Button -->
       <button
@@ -14,7 +14,7 @@
       </button>
 
       <!-- Breadcrumbs -->
-      <div class="flex items-center gap-2 text-[13px] text-ink-4 select-none whitespace-nowrap shrink-0">
+      <div class="flex items-center gap-2 text-[15.5px] text-ink-4 select-none whitespace-nowrap shrink-0">
         <span>AMS</span>
         <span>/</span>
         <span class="font-bold text-ink">{{ currentPageLabel }}</span>
@@ -25,7 +25,7 @@
     <div class="flex items-center gap-3 min-w-0">
       <!-- 전역 검색바 -->
       <div class="relative" ref="searchWrapperEl">
-        <div class="flex items-center border border-line rounded-lg bg-surface-2 px-3 py-1.5 gap-2 w-72 xl:w-80 focus-within:border-brand/60 focus-within:ring-2 focus-within:ring-brand/15 transition-all">
+        <div class="flex items-center border border-line rounded-lg bg-surface-2 px-3 py-1.5 gap-2 w-60 min-[1500px]:w-80 focus-within:border-brand/60 focus-within:ring-2 focus-within:ring-brand/15 transition-all">
           <svg class="h-3.5 w-3.5 text-ink-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -34,12 +34,12 @@
             v-model="searchQuery"
             type="text"
             placeholder="S/N, 고객사, PO, 모델명 검색"
-            class="bg-transparent text-[13px] text-ink placeholder:text-ink-4 focus:outline-none w-full"
+            class="bg-transparent text-[15.5px] text-ink placeholder:text-ink-4 focus:outline-none w-full"
             @input="onSearchInput"
             @focus="showDropdown = !!searchQuery && hasResults"
             @keydown.escape="closeSearch"
           />
-          <span v-if="!searchQuery" class="hidden lg:inline num text-[10px] text-ink-4 border border-line-2 rounded px-1.5 py-px shrink-0">Ctrl K</span>
+          <span v-if="!searchQuery" class="hidden lg:inline num text-[12.5px] text-ink-4 border border-line-2 rounded px-1.5 py-px shrink-0">Ctrl K</span>
           <button v-if="searchQuery" type="button" @click="clearSearch" class="text-ink-4 hover:text-ink">
             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -133,23 +133,23 @@
       </div>
 
       <!-- 시스템 상태 표시등 (DB · Dell API · HPE 작업자 · 메일) -->
-      <div class="hidden lg:flex items-center gap-1.5">
+      <div class="hidden min-[1440px]:flex items-center gap-1.5">
         <div
           v-for="h in health"
           :key="h.key"
           :title="h.message"
-          class="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-ink-3 whitespace-nowrap"
+          class="flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[13.5px] font-medium text-ink-3 whitespace-nowrap"
         >
           <span :class="['h-[7px] w-[7px] rounded-full', healthDot(h.state)]"></span>
           {{ h.label }}
         </div>
-        <div v-if="!health.length" class="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[11px] text-ink-4">
+        <div v-if="!health.length" class="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-[13.5px] text-ink-4">
           <span class="h-[7px] w-[7px] rounded-full bg-ink-4"></span>상태 확인 중
         </div>
       </div>
 
       <!-- 시계 -->
-      <div class="hidden xl:block num text-[12px] text-ink-3 pl-3 border-l border-line whitespace-nowrap">{{ clock }}</div>
+      <div class="hidden min-[1600px]:block num text-[14.5px] text-ink-3 pl-3 border-l border-line whitespace-nowrap">{{ clock }}</div>
 
       <!-- 테마 전환 -->
       <button
@@ -176,7 +176,7 @@
           <!-- 배지 -->
           <span
             v-if="pendingCount > 0"
-            class="absolute -top-0.5 -right-0.5 h-4 w-4 bg-red-500 text-white text-3xs font-bold rounded-full flex items-center justify-center leading-none"
+            class="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 bg-red-500 text-white text-[12px] font-bold rounded-full flex items-center justify-center leading-none"
           >
             {{ pendingCount > 9 ? '9+' : pendingCount }}
           </span>

@@ -4,7 +4,7 @@
     <div v-if="loading" class="py-14 text-center text-ink-4 text-sm">불러오는 중...</div>
     <div v-else-if="loadError" class="py-14 text-center text-rose-500 text-sm">{{ loadError }}</div>
 
-    <div v-else-if="data" class="space-y-4 text-[13px]">
+    <div v-else-if="data" class="space-y-4 text-[15.5px]">
       <!-- 요약 줄 -->
       <div class="flex flex-wrap items-center gap-2">
         <span class="font-mono text-base font-bold text-ink">{{ s.serial_tag }}</span>
@@ -213,6 +213,6 @@ watch(() => props.serverId, (id) => { if (id !== null) load(id) }, { immediate: 
 <style scoped>
 .kv { display: grid; grid-template-columns: 6.5rem 1fr; row-gap: .4rem; column-gap: .75rem; }
 .kv-wide { grid-template-columns: 7rem 1fr; }
-.kv dt { color: rgb(var(--c-ink-4)); font-size: 12px; }
+.kv dt { color: rgb(var(--c-ink-4)); font-size: 14.5px; }
 .kv dd { color: rgb(var(--c-ink-2)); min-width: 0; overflow-wrap: anywhere; }
 </style>

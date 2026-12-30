@@ -10,8 +10,8 @@
         <title>{{ s.label }} {{ s.value }}</title>
       </circle>
     </g>
-    <text :x="size / 2" :y="size / 2 + 2" text-anchor="middle" font-size="26" font-weight="800" fill="rgb(var(--c-ink))" class="num">{{ center }}</text>
-    <text :x="size / 2" :y="size / 2 + 22" text-anchor="middle" font-size="11" fill="rgb(var(--c-ink-4))">{{ caption }}</text>
+    <text :x="size / 2" :y="size / 2 + 2" text-anchor="middle" font-size="32" font-weight="800" fill="rgb(var(--c-ink))" class="num">{{ center }}</text>
+    <text :x="size / 2" :y="size / 2 + 25" text-anchor="middle" font-size="13.5" fill="rgb(var(--c-ink-4))">{{ caption }}</text>
   </svg>
 </template>
 
@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<{
   caption?: string
   size?: number
   thickness?: number
-}>(), { center: '', caption: '', size: 170, thickness: 16 })
+}>(), { center: '', caption: '', size: 200, thickness: 16 })
 
 const r = computed(() => props.size / 2 - props.thickness / 2 - 4)
 const circ = computed(() => 2 * Math.PI * r.value)

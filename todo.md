@@ -368,6 +368,12 @@
 - [x] 프로젝트 관리: 연도 드롭다운 (납품일정 기준, 없으면 등록일 / 기본 올해) — `/projects/years`, `year` 파라미터, 상태 탭 건수도 연도 반영
 - [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인
 
+## v2.2.2 — 전체 글자 크기 확대 (2026-12-30)
+
+- [x] 전 화면 글자 약 20~30% 확대 (크기 기준은 `frontend/tailwind.config.ts` 의 fontSize, 기본 14px → 16px)
+- [x] 사이드바·헤더·대시보드 열·차트 글자와 여백을 함께 확대, 숫자 글꼴의 한글 표기 수정
+- [x] 좁은 화면(1680px 미만) 대시보드 2단 배치, 헤더 넘침 방지 (1440px 미만 상태 표시등, 1600px 미만 시계 숨김)
+
 ## v2.2.1 — 운영 반영 후속 수정 · 정렬 · 서버 상세 (2026-12-16)
 
 - [x] 기동 시 `alembic upgrade head` 자동 실행 (report_dispatches 누락 500 해소)

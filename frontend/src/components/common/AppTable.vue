@@ -1,13 +1,13 @@
 <template>
   <div class="panel overflow-x-auto !p-0">
-    <table class="min-w-full text-[13px]">
+    <table class="min-w-full text-[15.5px]">
       <thead class="bg-surface-2/80 border-b border-line">
         <tr>
           <th
             v-for="col in columns"
             :key="col.key"
             :class="[
-              'px-4 py-3 text-left text-[11.5px] font-bold text-ink-3 uppercase tracking-wider whitespace-nowrap',
+              'px-4 py-3 text-left text-[14px] font-bold text-ink-3 uppercase tracking-wider whitespace-nowrap',
               col.key === 'actions' ? 'sticky-actions bg-surface-2' : '',
               col.sortable ? 'cursor-pointer hover:text-ink select-none' : '',
               sortKey === col.key ? 'text-brand' : ''

@@ -40,36 +40,36 @@
         :style="{ '--kc': k.color }"
         @click="k.onClick && k.onClick()"
       >
-        <div class="text-[11.5px] font-medium text-ink-3">{{ k.label }}</div>
+        <div class="text-[14px] font-medium text-ink-3">{{ k.label }}</div>
         <div class="mt-1.5 flex items-baseline gap-1">
-          <span class="num text-[30px] font-extrabold leading-none tracking-tight" :class="k.alert ? 'text-rose-400' : 'text-ink'">{{ fmt(k.value) }}</span>
+          <span class="num text-[36px] font-extrabold leading-none tracking-tight" :class="k.alert ? 'text-rose-400' : 'text-ink'">{{ fmt(k.value) }}</span>
           <span class="text-xs text-ink-4">{{ k.unit }}</span>
         </div>
-        <div class="mt-2 text-[11px] font-medium" :class="k.subClass || 'text-ink-4'">{{ k.sub }}</div>
-        <Sparkline v-if="k.spark" class="absolute right-3 bottom-3 opacity-90" :values="k.spark" :color="k.color" />
+        <div class="mt-2 text-[13.5px] font-medium" :class="k.subClass || 'text-ink-4'">{{ k.sub }}</div>
+        <Sparkline v-if="k.spark" class="absolute right-3 top-3.5 opacity-90 hidden 2xl:block" :width="68" :height="24" :values="k.spark" :color="k.color" />
       </button>
     </div>
 
     <!-- Row 2: 추이 · 서버 상태 · 워런티 -->
-    <div class="grid grid-cols-1 xl:grid-cols-[2.1fr_1fr_1fr] gap-3">
-      <div class="panel p-4">
+    <div class="grid grid-cols-1 xl:grid-cols-2 min-[1680px]:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
+      <div class="panel p-4 xl:col-span-2 min-[1680px]:col-span-1">
         <div class="panel-title">
           월별 납품 추이 <span class="panel-sub">{{ year }}년 · 납품일정 기준</span>
-          <div class="ml-auto flex gap-3 text-[11px] font-medium text-ink-3">
+          <div class="ml-auto flex gap-3 text-[13.5px] font-medium text-ink-3">
             <span v-for="s in trendSeries" :key="s.key" class="flex items-center gap-1.5">
               <i class="inline-block h-2 w-2" :class="s.type === 'dot' ? 'rounded-full' : 'rounded-sm'" :style="{ background: s.color }"></i>{{ s.label }}
             </span>
           </div>
         </div>
-        <TrendChart class="mt-3" :data="trendData" :series="trendSeries" label-key="label" label-suffix="" :height="236" />
+        <TrendChart class="mt-3" :data="trendData" :series="trendSeries" label-key="label" label-suffix="" :height="315" />
       </div>
 
       <div class="panel p-4 flex flex-col">
-        <div class="panel-title">서버 상태 분포 <span class="ml-auto num text-[11px] text-ink-4">{{ fmt(serverTotal) }}대</span></div>
+        <div class="panel-title">서버 상태 분포 <span class="ml-auto num text-[13.5px] text-ink-4">{{ fmt(serverTotal) }}대</span></div>
         <div class="flex-1 grid place-items-center py-2">
           <DonutChart :segments="serverSegments" :center="`${deliveredRate}%`" caption="납품 완료율" />
         </div>
-        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px]">
+        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[14px]">
           <button
             v-for="s in serverSegments" :key="s.key" type="button"
             class="flex items-center gap-2 text-ink-3 hover:text-ink text-left"
@@ -82,20 +82,20 @@
       </div>
 
       <div class="panel p-4">
-        <div class="panel-title">워런티 만료 임박 <span class="ml-auto text-[11px] font-medium text-ink-4">90일 이내</span></div>
+        <div class="panel-title">워런티 만료 임박 <span class="ml-auto text-[13.5px] font-medium text-ink-4">90일 이내</span></div>
         <div v-if="!overview?.warranty.items.length" class="py-10 text-center text-xs text-ink-4">
           90일 안에 만료되는 서버가 없습니다.
         </div>
         <ul v-else class="mt-3 space-y-2.5">
           <li
             v-for="w in overview.warranty.items.slice(0, 6)" :key="w.server_id"
-            class="grid grid-cols-[52px_1fr_auto] items-center gap-2.5 cursor-pointer rounded-md -mx-1.5 px-1.5 py-0.5 hover:bg-hover"
+            class="grid grid-cols-[46px_1fr_auto] items-center gap-2.5 cursor-pointer rounded-md -mx-1.5 px-1.5 py-0.5 hover:bg-hover"
             @click="goTo('inventory', { search: w.serial_tag })"
           >
-            <span class="num text-[11px] text-ink-4">D-{{ w.days_left }}</span>
+            <span class="num text-[13.5px] text-ink-4">D-{{ w.days_left }}</span>
             <div class="min-w-0">
-              <div class="truncate text-[12.5px] text-ink">{{ w.model }} · <span class="num">{{ w.serial_tag }}</span></div>
-              <div class="truncate text-[11px] text-ink-4">{{ w.customer || '미할당' }}{{ w.project ? ` · ${w.project}` : '' }}</div>
+              <div class="truncate text-[15px] text-ink"><span class="num">{{ w.serial_tag }}</span> · {{ w.model }}</div>
+              <div class="truncate text-[13.5px] text-ink-4">{{ w.customer || '미할당' }}{{ w.project ? ` · ${w.project}` : '' }}</div>
             </div>
             <span :class="['sev', sevClass(w.days_left)]">{{ sevLabel(w.days_left) }}</span>
           </li>
@@ -104,17 +104,17 @@
     </div>
 
     <!-- Row 3: 고객사 · 파트 · 승인 -->
-    <div class="grid grid-cols-1 xl:grid-cols-[1.25fr_1fr_1fr] gap-3">
-      <div class="panel p-4">
+    <div class="grid grid-cols-1 xl:grid-cols-2 min-[1680px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
+      <div class="panel p-4 xl:col-span-2 min-[1680px]:col-span-1">
         <div class="panel-title">
           고객사별 납품 현황 <span class="panel-sub">서버 기준</span>
-          <div class="ml-auto flex gap-3 text-[11px] font-medium text-ink-3">
+          <div class="ml-auto flex gap-3 text-[13.5px] font-medium text-ink-3">
             <span v-for="s in STATUS_META" :key="s.key" class="flex items-center gap-1.5"><i class="inline-block h-2 w-2 rounded-sm" :style="{ background: s.color }"></i>{{ s.short }}</span>
           </div>
         </div>
         <div v-if="!customerRows.length" class="py-10 text-center text-xs text-ink-4">데이터가 없습니다.</div>
         <div v-else class="mt-3 space-y-2.5">
-          <div v-for="c in customerRows.slice(0, 7)" :key="c.customer" class="grid grid-cols-[110px_1fr_44px] items-center gap-3 text-[12.5px]">
+          <div v-for="c in customerRows.slice(0, 7)" :key="c.customer" class="grid grid-cols-[136px_1fr_54px] items-center gap-3 text-[15px]">
             <span class="truncate text-ink-2" :title="c.customer">{{ c.customer }}</span>
             <div class="flex h-2.5 overflow-hidden rounded-full bg-surface-3">
               <span
@@ -139,9 +139,9 @@
             :style="p.qty > LOW_STOCK ? { background: `rgb(var(--c-accent) / ${0.04 + 0.12 * (p.qty / partsMax)})` } : {}"
             @click="goTo('parts', { search: p.category })"
           >
-            <span class="block truncate text-[11px] text-ink-3">{{ p.category }}</span>
-            <b class="num block text-xl font-extrabold" :class="p.qty <= LOW_STOCK ? 'text-rose-400' : 'text-ink'">{{ fmt(p.qty) }}</b>
-            <em class="not-italic text-[10.5px] text-ink-4">{{ p.qty <= LOW_STOCK ? '부족' : `${p.item_count}종` }}</em>
+            <span class="block truncate text-[13.5px] text-ink-3">{{ p.category }}</span>
+            <b class="num block text-[20px] font-extrabold" :class="p.qty <= LOW_STOCK ? 'text-rose-400' : 'text-ink'">{{ fmt(p.qty) }}</b>
+            <em class="not-italic text-[13px] text-ink-4">{{ p.qty <= LOW_STOCK ? '부족' : `${p.item_count}종` }}</em>
           </button>
         </div>
       </div>
@@ -149,7 +149,7 @@
       <div v-if="authStore.isAdmin" class="panel p-4">
         <div class="panel-title">
           승인 대기
-          <button type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('approvals')">
+          <button type="button" class="ml-auto text-[13.5px] font-medium text-ink-4 hover:text-brand" @click="goTo('approvals')">
             {{ approvalsTotal }}건 · 전체 보기 →
           </button>
         </div>
@@ -160,15 +160,15 @@
               {{ a.resource_type === 'PART_USAGE' ? '↗' : '±' }}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="truncate text-[12.5px] font-semibold text-ink">{{ approvalTitle(a) }}</div>
-              <div class="truncate text-[11px] text-ink-4">{{ a.reason || '-' }} · {{ ago(a.created_at) }}</div>
+              <div class="truncate text-[15px] font-semibold text-ink">{{ approvalTitle(a) }}</div>
+              <div class="truncate text-[13.5px] text-ink-4">{{ a.reason || '-' }} · {{ ago(a.created_at) }}</div>
             </div>
-            <button type="button" class="rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-500 dark:text-emerald-300" @click="goTo('approvals')">처리</button>
+            <button type="button" class="rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 text-[13.5px] font-semibold text-emerald-500 dark:text-emerald-300" @click="goTo('approvals')">처리</button>
           </li>
         </ul>
       </div>
       <div v-else class="panel p-4">
-        <div class="panel-title">진행중 프로젝트 <span class="ml-auto num text-[11px] text-ink-4">{{ overview?.in_progress.length || 0 }}건</span></div>
+        <div class="panel-title">진행중 프로젝트 <span class="ml-auto num text-[13.5px] text-ink-4">{{ overview?.in_progress.length || 0 }}건</span></div>
         <ProjectProgressList :items="overview?.in_progress || []" @open="openProject" />
       </div>
     </div>
@@ -177,15 +177,15 @@
     <div class="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr] gap-3">
       <div class="panel p-4">
         <div class="panel-title">최근 작업 기록 <span class="panel-sub">등록·수정·삭제·발송</span>
-          <button v-if="authStore.isAdmin" type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('audit-logs')">감사 로그 →</button>
+          <button v-if="authStore.isAdmin" type="button" class="ml-auto text-[13.5px] font-medium text-ink-4 hover:text-brand" @click="goTo('audit-logs')">감사 로그 →</button>
         </div>
-        <table class="mt-2 w-full text-[12.5px]">
+        <table class="mt-2 w-full text-[15px]">
           <thead>
-            <tr class="border-b border-line text-left text-[11px] text-ink-4">
-              <th class="py-2 pr-3 font-semibold w-[110px]">시각</th>
-              <th class="py-2 pr-3 font-semibold w-[84px]">구분</th>
+            <tr class="border-b border-line text-left text-[13.5px] text-ink-4">
+              <th class="py-2 pr-3 font-semibold w-[128px]">시각</th>
+              <th class="py-2 pr-3 font-semibold w-[92px]">구분</th>
               <th class="py-2 pr-3 font-semibold">내용</th>
-              <th class="py-2 font-semibold w-[90px]">담당</th>
+              <th class="py-2 font-semibold w-[104px]">담당</th>
             </tr>
           </thead>
           <tbody>
@@ -202,7 +202,7 @@
 
       <div class="panel p-4">
         <div class="panel-title">진행중 프로젝트
-          <button type="button" class="ml-auto text-[11px] font-medium text-ink-4 hover:text-brand" @click="goTo('projects', { status: 'IN_PROGRESS', year: '' })">
+          <button type="button" class="ml-auto text-[13.5px] font-medium text-ink-4 hover:text-brand" @click="goTo('projects', { status: 'IN_PROGRESS', year: '' })">
             {{ overview?.in_progress.length || 0 }}건 · 전체 →
           </button>
         </div>
@@ -417,9 +417,9 @@ const ProjectProgressList = defineComponent({
         const late = p.days_left !== null && p.days_left < 0
         const dday = p.days_left === null ? '일정 미정' : late ? `+${-p.days_left}일 지연` : `D-${p.days_left}`
         return h('li', { class: 'cursor-pointer group', onClick: () => emit('open', p) }, [
-          h('div', { class: 'flex items-center justify-between gap-3 text-[12.5px]' }, [
+          h('div', { class: 'flex items-center justify-between gap-3 text-[15px]' }, [
             h('span', { class: 'truncate text-ink group-hover:text-brand' }, p.name),
-            h('span', { class: ['num shrink-0 text-[11px]', late ? 'text-rose-400' : 'text-ink-4'] }, dday),
+            h('span', { class: ['num shrink-0 text-[13.5px]', late ? 'text-rose-400' : 'text-ink-4'] }, dday),
           ]),
           h('div', { class: 'mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3' }, [
             h('span', {
@@ -427,7 +427,7 @@ const ProjectProgressList = defineComponent({
               style: { width: `${Math.max(pct, 4)}%`, background: late ? 'linear-gradient(90deg,#f59e0b,#ef4444)' : 'linear-gradient(90deg,#22d3ee,#3b82f6)' },
             }),
           ]),
-          h('div', { class: 'mt-1.5 flex gap-1.5 text-[10.5px] text-ink-3' }, [
+          h('div', { class: 'mt-1.5 flex gap-1.5 text-[13px] text-ink-3' }, [
             h('span', { class: 'rounded-full border border-line-2 px-2 py-px' }, p.customer),
             h('span', { class: 'rounded-full border border-line-2 px-2 py-px num' }, `체크리스트 ${p.checklist_done}/${p.checklist_total}`),
           ]),

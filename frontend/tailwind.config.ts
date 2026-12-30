@@ -30,9 +30,21 @@ export default {
         'status-waiting': '#F97316',   // orange — 대기
         'status-part': '#8B5CF6',      // violet — 파트
       },
+      // 글자 크기 — 전체 화면 글자를 키우거나 줄일 때는 여기 값을 바꾼다
+      fontSize: {
+        '4xs': ['14px', '1.45'],
+        '3xs': ['14px', '1.45'],
+        '2xs': ['14px', '1.45'],
+        xs: ['14px', '1.45'],
+        sm: ['15.5px', '1.5'],
+        base: ['17px', '1.55'],
+        lg: ['19px', '1.5'],
+        xl: ['23px', '1.35'],
+        '2xl': ['28px', '1.3'],
+      },
       fontFamily: {
         sans: ['Noto Sans KR', 'Pretendard', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        mono: ['JetBrains Mono', 'Noto Sans KR', 'ui-monospace', 'monospace'],
       },
     },
   },

@@ -20,7 +20,7 @@
         <span class="text-xs text-slate-400 font-semibold">고객사 필터:</span>
         <select 
           v-model="customerFilter" 
-          class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[180px]"
+          class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[220px]"
           @change="fetchAddresses"
         >
           <option value="">전체 고객사</option>

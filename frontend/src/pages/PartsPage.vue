@@ -39,7 +39,7 @@
         <span class="text-xs text-slate-400 font-semibold">프로젝트:</span>
         <select 
           v-model="projectFilter" 
-          class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[150px]"
+          class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[190px]"
           @change="fetchParts"
         >
           <option value="">전체 프로젝트</option>
@@ -72,7 +72,7 @@
         <AppBadge :status="item.status" />
       </template>
       <template #project_id="{ item }">
-        <span class="text-xs text-slate-500 font-medium">
+        <span class="block min-w-[10rem] max-w-[20rem] whitespace-normal break-keep text-xs text-slate-500 font-medium">
           {{ getProjectName(item.project_id) }}
         </span>
       </template>

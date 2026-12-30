@@ -10,7 +10,7 @@
       <!-- 가로 눈금 -->
       <g>
         <line v-for="t in ticks" :key="t" :x1="padL" :x2="w - padR" :y1="y(t)" :y2="y(t)" stroke="rgb(var(--c-line))" stroke-dasharray="3 4" />
-        <text v-for="t in ticks" :key="`l${t}`" :x="padL - 8" :y="y(t) + 4" text-anchor="end" class="num" font-size="10.5" fill="rgb(var(--c-ink-4))">{{ t }}</text>
+        <text v-for="t in ticks" :key="`l${t}`" :x="padL - 8" :y="y(t) + 4" text-anchor="end" class="num" font-size="13" fill="rgb(var(--c-ink-4))">{{ t }}</text>
       </g>
       <!-- 시리즈 -->
       <g v-for="s in lineSeries" :key="s.key">
@@ -24,7 +24,7 @@
         </template>
       </g>
       <!-- x 라벨 -->
-      <text v-for="(d, i) in data" :key="`x${i}`" :x="x(i)" :y="height - 6" text-anchor="middle" class="num" font-size="10.5" fill="rgb(var(--c-ink-4))">{{ d[labelKey] }}</text>
+      <text v-for="(d, i) in data" :key="`x${i}`" :x="x(i)" :y="height - 6" text-anchor="middle" class="num" font-size="13" fill="rgb(var(--c-ink-4))">{{ d[labelKey] }}</text>
       <!-- 호버 -->
       <line v-if="hover >= 0" :x1="x(hover)" :x2="x(hover)" :y1="padT" :y2="height - padB" stroke="rgb(var(--c-accent))" stroke-opacity=".5" />
       <rect
@@ -35,8 +35,8 @@
     </svg>
     <div
       v-if="hover >= 0"
-      class="pointer-events-none absolute top-1 rounded-lg border border-brand/40 bg-surface/95 px-3 py-2 text-[11.5px] shadow-xl backdrop-blur"
-      :style="{ left: `${Math.min(Math.max(x(hover) - 70, 0), w - 150)}px` }"
+      class="pointer-events-none absolute top-1 rounded-lg border border-brand/40 bg-surface/95 px-3 py-2 text-[14px] shadow-xl backdrop-blur"
+      :style="{ left: `${Math.min(Math.max(x(hover) - 85, 0), w - 180)}px` }"
     >
       <div class="font-bold text-ink mb-1">{{ data[hover]?.[labelKey] }}{{ labelSuffix }}</div>
       <div v-for="s in series" :key="s.key" class="flex items-center gap-2 text-ink-3">
@@ -64,7 +64,7 @@ const uid = `tc-${Math.random().toString(36).slice(2, 9)}`
 const wrap = ref<HTMLElement | null>(null)
 const w = ref(600)
 const hover = ref(-1)
-const padL = 34, padR = 12, padT = 14, padB = 26
+const padL = 42, padR = 20, padT = 14, padB = 32
 let ro: ResizeObserver | null = null
 onMounted(() => {
   ro = new ResizeObserver(() => { if (wrap.value) w.value = wrap.value.clientWidth })

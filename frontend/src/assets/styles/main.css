@@ -38,8 +38,8 @@
   --text-light: rgb(var(--c-ink-4));
   --accent: rgb(var(--c-accent-2));
   --accent-hover: #1D4ED8;
-  --sidebar-width: 240px;
-  --header-height: 58px;
+  --sidebar-width: 272px;
+  --header-height: 64px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -83,7 +83,7 @@ html.dark {
   }
 
   html {
-    font-size: 14px;
+    font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -170,13 +170,13 @@ html.dark {
     background: linear-gradient(180deg, rgb(var(--c-surface-2) / .9), rgb(var(--c-surface) / .9));
   }
   .panel-title {
-    @apply flex items-center gap-2 text-[13px] font-bold text-ink;
+    @apply flex items-center gap-2 whitespace-nowrap text-[15.5px] font-bold text-ink;
   }
   .panel-sub {
-    @apply text-[11px] font-normal text-ink-4;
+    @apply text-[13.5px] font-normal text-ink-4;
   }
   .num {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'JetBrains Mono', 'Noto Sans KR', ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
   }
   .page-title {
@@ -225,7 +225,7 @@ html.dark .btn-accent {
   align-items: center;
   border-radius: 4px;
   padding: 2px 8px;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }

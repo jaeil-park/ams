@@ -43,7 +43,7 @@
           <span class="text-xs text-slate-400 font-semibold">고객사:</span>
           <select
             v-model="customerFilter"
-            class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[150px]"
+            class="text-xs font-semibold bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[190px]"
             @change="handleSearch(search)"
           >
             <option value="">전체 고객사</option>
@@ -121,7 +121,7 @@
                   발주문서 미첨부
                 </span>
               </td>
-              <td class="px-4 py-2.5 text-slate-700 font-semibold">{{ proj.name }}</td>
+              <td class="px-4 py-2.5 text-slate-700 font-semibold break-keep">{{ proj.name }}</td>
               <td class="px-4 py-2.5 text-slate-500 font-semibold whitespace-nowrap">{{ getCustomerName(proj.customer_id) }}</td>
               <td class="px-4 py-2.5 text-slate-500">
                 <div class="font-medium text-slate-700">{{ proj.manager || '-' }}</div>
