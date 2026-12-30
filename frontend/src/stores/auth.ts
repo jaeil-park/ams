@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (otpCode) formData.append('otp_code', otpCode)
 
       const response = await api.post('/auth/login', formData, {
+        timeout: 70_000, // NAS 는 비밀번호가 틀리면 늦게 답한다
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
         },

@@ -29,6 +29,10 @@ def run(monkeypatch, body, url="http://nas:5000"):
         if form["method"] == "logout":
             return httpx.Response(200, json={"success": True})
         code = {"wrong": 400, "expired": 409, "blocked": 407, "weird": 999}.get(form["passwd"])
+        # 모르는 앱 이름은 402, DSM 화면 권한이 없는 계정은 FileStation 만 허용
+        if not code and form["session"] not in {"fsonly": ("FileStation",), "noperm": ()}.get(
+                form["account"], ("webui", "FileStation")):
+            code = 402
         if form["account"] == "otp" and not code and form.get("otp_code") != "123456":
             code = 404 if form.get("otp_code") else 403
         if code:
@@ -105,6 +109,20 @@ def test_dsm_errors(monkeypatch, pw, status):
         assert (await login("hong", pw)).status_code == status
         async with maker() as db:
             assert not (await db.execute(select(models.User).where(models.User.auth_source == "NAS"))).first()
+    run(monkeypatch, body)
+
+
+def test_app_permission(monkeypatch):
+    async def body(c, login, head, maker, calls):
+        assert (await login("hong", "good")).headers["x-auth-reason"] == "PENDING"
+        assert [f["session"] for _, _, f in calls] == ["webui", "webui"]
+        assert (await login("fsonly", "good")).headers["x-auth-reason"] == "PENDING"
+        assert calls[-1][2]["method"] == "logout" and calls[-1][2]["session"] == "FileStation"
+        r = await login("noperm", "good")
+        assert r.status_code == 403 and r.headers["x-auth-reason"] == "NAS_DENIED"
+        n = len(calls)
+        await login("hong", "wrong")
+        assert len(calls) == n + 1   # 틀린 비밀번호는 NAS 에 한 번만 보낸다
     run(monkeypatch, body)
 
 
