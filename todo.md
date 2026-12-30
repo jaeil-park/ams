@@ -368,6 +368,10 @@
 - [x] 프로젝트 관리: 연도 드롭다운 (납품일정 기준, 없으면 등록일 / 기본 올해) — `/projects/years`, `year` 파라미터, 상태 탭 건수도 연도 반영
 - [ ] 운영 배포: Portainer 에 SMTP_* 환경변수 → 재배포 → `alembic upgrade head` → '지금 발송'으로 support@ezenuri.com 수신 확인
 
+## v2.2.3 — 로그인 화면 정리 (2026-12-30)
+
+- [x] 로그인 화면의 개발용 계정 안내 문구 삭제
+
 ## v2.2.2 — 전체 글자 크기 확대 (2026-12-30)
 
 - [x] 전 화면 글자 약 20~30% 확대 (크기 기준은 `frontend/tailwind.config.ts` 의 fontSize, 기본 14px → 16px)

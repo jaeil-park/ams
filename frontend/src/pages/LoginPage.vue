@@ -32,7 +32,7 @@
                 type="email"
                 required
                 v-model="email"
-                placeholder="admin@ams.dev"
+                placeholder="이메일을 입력하세요"
                 class="block w-full px-3 py-2 text-sm border border-slate-600 rounded-md bg-slate-900 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
@@ -67,16 +67,6 @@
             </AppButton>
           </div>
         </form>
-
-        <!-- Guide banner -->
-        <div class="mt-6 border-t border-slate-700 pt-4 text-center">
-          <p class="text-3xs font-semibold text-slate-500 uppercase tracking-wider">
-            개발 계정 가이드
-          </p>
-          <p class="mt-1 text-4xs text-slate-400">
-            ID: admin@ams.dev | PW: admin
-          </p>
-        </div>
       </div>
     </div>
   </div>
