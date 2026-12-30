@@ -19,7 +19,7 @@ from app.core.deps import get_db, get_current_user, require_admin
 from app.schemas.common import ResponseEnvelope, MetaSchema
 from app.core.config import settings
 from app.services import mailer, part_report
-from app.services.audit import log_action
+from app.services.audit import log_action, snapshot
 from app.services.notifier import notify_approval_requested
 from app.services.po_link import normalize_po
 
@@ -311,7 +311,8 @@ async def update_part(
         if not project:
             raise HTTPException(status_code=400, detail="유효하지 않은 프로젝트 ID입니다.")
 
-    before_state = {"model": part.model, "qty": part.qty, "status": part.status, "location": part.location}
+    before_state = {"model": part.model, "qty": part.qty, "status": part.status, "location": part.location,
+                    **snapshot(part, obj_in)}
     # 수량은 관리자 승인 절차(PATCH /{id}/qty)를 통해서만 변경 가능
     update_data = obj_in.model_dump(exclude_unset=True, exclude={"qty"})
     updated = await crud.part_inventory.update(db, db_obj=part, obj_in=update_data)

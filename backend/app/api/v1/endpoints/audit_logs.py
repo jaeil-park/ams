@@ -17,6 +17,38 @@ from app.schemas.common import ResponseEnvelope, MetaSchema
 router = APIRouter()
 
 
+def _label_from_record(log: models.AuditLog) -> str | None:
+    """기록에 남은 값으로 만든 대상 이름 (이미 지워진 자원이나 일괄 작업)"""
+    data = {**(log.before or {}), **(log.after or {})}
+    serials = data.get("serials")
+    if isinstance(serials, list) and serials:
+        return f"{serials[0]} 외 {len(serials) - 1}건" if len(serials) > 1 else str(serials[0])
+    for key in ("name", "serial_tag", "filename", "model", "recipients"):
+        if data.get(key):
+            return str(data[key])
+    return None
+
+
+async def _attach_labels(db: AsyncSession, logs) -> None:
+    """작업자 이름과 대상 이름을 채운다. 건별 조회 대신 종류별로 id 를 모아 한 번에 읽는다."""
+    S, P, J, C = models.ServerInventory, models.PartInventory, models.Project, models.Customer
+    sources = {"SERVER": (S.id, S.serial_tag), "WARRANTY": (S.id, S.serial_tag), "PART": (P.id, P.model),
+               "PROJECT": (J.id, J.name), "CUSTOMER": (C.id, C.name)}
+    names: dict[str, dict[int, str]] = {}
+    for kind, (id_col, name_col) in sources.items():
+        ids = {l.resource_id for l in logs if l.resource_type == kind and l.resource_id}
+        if ids:
+            names[kind] = dict((await db.execute(select(id_col, name_col).where(id_col.in_(ids)))).tuples().all())
+    user_ids = {l.user_id for l in logs if l.user_id}
+    users = {}
+    if user_ids:
+        users = dict((await db.execute(
+            select(models.User.id, models.User.name).where(models.User.id.in_(user_ids)))).tuples().all())
+    for log in logs:
+        log.user_name = users.get(log.user_id)
+        log.resource_label = names.get(log.resource_type, {}).get(log.resource_id) or _label_from_record(log)
+
+
 @router.get("", response_model=ResponseEnvelope[list[schemas.AuditLogOut]])
 async def list_audit_logs(
     page: int = Query(1, ge=1),
@@ -68,6 +100,7 @@ async def list_audit_logs(
 
     result = await db.execute(query)
     logs = result.scalars().all()
+    await _attach_labels(db, logs)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0

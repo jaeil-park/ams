@@ -93,7 +93,7 @@
             >
               <td class="px-4 py-3 font-mono text-slate-500">#{{ item.id }}</td>
               <td class="px-4 py-3">
-                <span class="px-2 py-0.5 rounded-full text-3xs font-bold uppercase tracking-wider"
+                <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-3xs font-bold uppercase tracking-wider"
                   :class="resourceTypeBadge(item.resource_type)">
                   {{ item.resource_type }}
                 </span>
@@ -118,14 +118,14 @@
               </td>
               <td class="px-4 py-3">
                 <span
-                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-bold uppercase tracking-wider"
+                  class="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full text-3xs font-bold uppercase tracking-wider"
                   :class="statusClass(item.status)"
                 >
                   <span class="h-1.5 w-1.5 rounded-full" :class="statusDot(item.status)" />
                   {{ statusLabel(item.status) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-slate-500">
+              <td class="px-4 py-3 text-slate-500 whitespace-nowrap">
                 {{ formatDate(item.created_at) }}
               </td>
               <td class="px-4 py-3">

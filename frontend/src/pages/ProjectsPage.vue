@@ -100,7 +100,7 @@
               <td class="px-4 py-2.5">
                 <button
                   type="button"
-                  class="font-mono font-bold text-blue-600 hover:underline focus:outline-none"
+                  class="font-mono font-bold text-blue-600 hover:underline focus:outline-none whitespace-nowrap"
                   title="클릭하면 상세 정보와 첨부 PO 문서를 볼 수 있습니다"
                   @click="openDetailModal(proj)"
                 >
@@ -108,7 +108,7 @@
                 </button>
                 <span
                   v-if="isInternalPo(proj.po_number)"
-                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-bold bg-slate-100 text-slate-500 align-middle"
+                  class="ml-1.5 px-1.5 py-0.5 rounded text-4xs font-bold bg-slate-100 text-slate-500 align-middle whitespace-nowrap inline-block"
                   title="PO 미발행으로 등록된 건입니다 (내부 관리번호). PO를 받아 첨부하면 실제 번호로 정정됩니다."
                 >
                   PO 미발행

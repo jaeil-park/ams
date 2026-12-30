@@ -11,7 +11,7 @@ from typing import Literal
 from app import crud, models, schemas
 from app.core.deps import get_db, get_current_user
 from app.schemas.common import ResponseEnvelope, MetaSchema
-from app.services.audit import log_action
+from app.services.audit import log_action, snapshot
 
 router = APIRouter()
 
@@ -133,7 +133,8 @@ async def update_customer(
             detail="해당 고객사를 찾을 수 없습니다."
         )
 
-    before_state = {"name": customer.name, "status": customer.status, "manager": customer.manager}
+    before_state = {"name": customer.name, "status": customer.status, "manager": customer.manager,
+                    **snapshot(customer, obj_in)}
     updated = await crud.customer.update(db, db_obj=customer, obj_in=obj_in)
     await log_action(
         db,

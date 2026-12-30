@@ -1,7 +1,7 @@
 <template>
   <!-- 정렬 가능한 표 머리글. 누를 때마다 오름차순, 내림차순이 번갈아 바뀐다. -->
   <th
-    :class="['cursor-pointer select-none hover:text-ink', active ? '!text-brand' : '']"
+    :class="['cursor-pointer select-none whitespace-nowrap hover:text-ink', active ? '!text-brand' : '']"
     :aria-sort="active ? (state.order === 'asc' ? 'ascending' : 'descending') : 'none'"
     @click="emit('sort', field)"
   >

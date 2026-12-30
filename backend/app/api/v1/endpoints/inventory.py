@@ -12,7 +12,7 @@ from typing import Literal
 from app import crud, models, schemas
 from app.core.deps import get_db, get_current_user
 from app.schemas.common import ResponseEnvelope, MetaSchema
-from app.services.audit import log_action
+from app.services.audit import log_action, snapshot
 from app.services import dell_config
 
 router = APIRouter()
@@ -325,7 +325,8 @@ async def update_inventory(
         if not project:
             raise HTTPException(status_code=400, detail="유효하지 않은 프로젝트 ID입니다.")
             
-    before_state = {"serial_tag": server.serial_tag, "status": server.status, "project_id": server.project_id}
+    before_state = {"serial_tag": server.serial_tag, "status": server.status, "project_id": server.project_id,
+                    **snapshot(server, obj_in)}
     updated = await crud.server_inventory.update(db, db_obj=server, obj_in=obj_in)
     await log_action(
         db,

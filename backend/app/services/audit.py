@@ -3,8 +3,15 @@ app/services/audit.py — 감사 로그(AuditLog) 공통 유틸
 - 모든 CUD 엔드포인트에서 호출하여 변경 이력을 자동 기록합니다.
 """
 
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.audit_log import AuditLog
+
+
+def snapshot(db_obj, obj_in: BaseModel) -> dict:
+    """수정 요청에 담긴 항목들의 현재(수정 전) 값. 반드시 DB 객체를 고치기 전에 부른다."""
+    return jsonable_encoder({k: getattr(db_obj, k) for k in obj_in.model_fields_set if hasattr(db_obj, k)})
 
 
 async def log_action(

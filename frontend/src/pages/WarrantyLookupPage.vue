@@ -109,22 +109,21 @@
                 />
               </th>
               <th class="px-2 py-3 text-right font-semibold text-slate-500 text-xs">No.</th>
-              <SortTh field="time" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">조회 일시</SortTh>
-              <SortTh field="serial_tag" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시리얼</SortTh>
-              <SortTh field="vendor" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제조사</SortTh>
-              <SortTh field="status" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">상태</SortTh>
-              <SortTh field="start_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시작일</SortTh>
-              <SortTh field="end_date" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">종료일</SortTh>
-              <SortTh field="inout" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">In/Out</SortTh>
-              <SortTh field="service_level" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">지원 등급</SortTh>
-              <SortTh field="product_name" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제품</SortTh>
-              <SortTh field="applied" :state="sort" class="px-4 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">AMS 반영</SortTh>
-              <th class="px-4 py-3 text-left font-semibold text-slate-500 text-xs">비고</th>
+              <SortTh field="time" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">조회 일시</SortTh>
+              <SortTh field="serial_tag" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시리얼</SortTh>
+              <SortTh field="vendor" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제조사</SortTh>
+              <SortTh field="status" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">상태</SortTh>
+              <SortTh field="start_date" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">시작일</SortTh>
+              <SortTh field="end_date" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">종료일</SortTh>
+              <SortTh field="inout" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">In/Out</SortTh>
+              <SortTh field="service_level" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">지원 등급</SortTh>
+              <SortTh field="product_name" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">제품</SortTh>
+              <SortTh field="applied" :state="sort" class="px-3 py-3 text-left font-semibold text-slate-500 text-xs" @sort="onSort">AMS 반영</SortTh>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr v-if="!rows.length">
-              <td colspan="13" class="px-4 py-12 text-center text-slate-400">조회 이력이 없습니다. 시리얼을 입력하고 [조회]를 누르세요.</td>
+              <td colspan="12" class="px-4 py-12 text-center text-slate-400">조회 이력이 없습니다. 시리얼을 입력하고 [조회]를 누르세요.</td>
             </tr>
             <tr
               v-for="(r, i) in sortedRows"
@@ -137,42 +136,47 @@
                 <input v-model="selected" type="checkbox" class="rounded border-slate-300" :value="r.id" />
               </td>
               <td class="px-2 py-2 text-right text-xs text-slate-400 tabular-nums">{{ i + 1 }}</td>
-              <td class="px-4 py-2 text-xs text-slate-500 whitespace-nowrap tabular-nums" :title="isOpen(r) ? '조회 요청 시각' : '조회 완료 시각'">
+              <td class="px-3 py-2 text-xs text-slate-500 whitespace-nowrap tabular-nums" :title="isOpen(r) ? '조회 요청 시각' : '조회 완료 시각'">
                 {{ lookupTime(r) }}
               </td>
-              <td class="px-4 py-2 font-mono text-slate-700">{{ r.serial_tag }}</td>
-              <td class="px-4 py-2 text-xs">{{ r.vendor }}</td>
-              <td class="px-4 py-2 whitespace-nowrap">
+              <td class="px-3 py-2 font-mono text-slate-700 whitespace-nowrap">{{ r.serial_tag }}</td>
+              <td class="px-3 py-2 text-xs whitespace-nowrap">{{ r.vendor }}</td>
+              <td class="px-3 py-2 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded-full text-3xs font-bold whitespace-nowrap" :class="STATUS_CLASS[r.status]">
                   {{ STATUS_LABEL[r.status] }}
                 </span>
               </td>
-              <td class="px-4 py-2 font-mono text-xs text-slate-600">{{ r.start_date || '-' }}</td>
-              <td class="px-4 py-2 font-mono text-xs text-slate-600">{{ r.end_date || '-' }}</td>
-              <td class="px-4 py-2">
+              <td class="px-3 py-2 font-mono text-xs text-slate-600 whitespace-nowrap">{{ r.start_date || '-' }}</td>
+              <td class="px-3 py-2 font-mono text-xs text-slate-600 whitespace-nowrap">{{ r.end_date || '-' }}</td>
+              <td class="px-3 py-2">
                 <span
                   v-if="warrantyInOut(r.end_date)"
-                  class="px-2 py-0.5 rounded text-3xs font-bold"
+                  class="inline-block px-2 py-0.5 rounded text-3xs font-bold whitespace-nowrap"
                   :class="warrantyInOut(r.end_date) === 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
                 >
                   {{ warrantyInOut(r.end_date) === 'IN' ? 'Warranty-In' : 'Warranty-Out' }}
                 </span>
               </td>
-              <td class="px-4 py-2 text-xs text-slate-600 max-w-xs truncate" :title="r.service_level || ''">{{ r.service_level || '-' }}</td>
-              <td class="px-4 py-2 text-xs text-slate-500 max-w-xs truncate" :title="r.product_name || ''">{{ r.product_name || '-' }}</td>
-              <td class="px-4 py-2 text-xs">
-                <span v-if="r.applied" class="text-emerald-600 font-semibold">반영됨</span>
-                <span v-else-if="r.inventory_id" class="text-slate-400">AMS 등록 서버</span>
-                <span v-else class="text-slate-300">미등록</span>
+              <!-- 오류·메모가 있으면 두 칸을 합쳐 내용과 다시 조회를 보여 준다 -->
+              <td v-if="r.error || canRetry(r)" colspan="2" class="px-3 py-2 text-xs text-slate-500 max-w-0">
+                <div class="flex items-center gap-3">
+                  <span class="truncate" :title="noteOf(r)">{{ noteOf(r) }}</span>
+                  <button
+                    v-if="canRetry(r)"
+                    type="button"
+                    class="shrink-0 whitespace-nowrap text-blue-600 hover:underline"
+                    @click="retry(r.id)"
+                  >다시 조회</button>
+                </div>
               </td>
-              <td class="px-4 py-2 text-xs text-slate-500 max-w-sm">
-                <span class="block truncate" :title="r.error || ''">{{ r.error || '' }}</span>
-                <button
-                  v-if="r.status === 'ERROR' || r.status === 'NOT_FOUND'"
-                  type="button"
-                  class="text-blue-600 hover:underline"
-                  @click="retry(r.id)"
-                >다시 조회</button>
+              <template v-else>
+                <td class="px-3 py-2 text-xs text-slate-600 w-1/4 min-w-[10rem] max-w-0 truncate" :title="r.service_level || ''">{{ r.service_level || '-' }}</td>
+                <td class="px-3 py-2 text-xs text-slate-500 w-1/4 min-w-[10rem] max-w-0 truncate" :title="r.product_name || ''">{{ r.product_name || '-' }}</td>
+              </template>
+              <td class="px-3 py-2 text-xs whitespace-nowrap">
+                <span v-if="r.applied" class="text-emerald-600 font-semibold">반영됨</span>
+                <span v-else-if="r.inventory_id" class="text-slate-400">등록 (미반영)</span>
+                <span v-else class="text-slate-300">미등록</span>
               </td>
             </tr>
           </tbody>
@@ -312,10 +316,20 @@ function isOpen(r: WarrantyLookupRow) {
   return ['PENDING', 'RUNNING', 'WAITING_EXTENSION'].includes(r.status)
 }
 
+function canRetry(r: WarrantyLookupRow) {
+  return r.status === 'ERROR' || r.status === 'NOT_FOUND'
+}
+function noteOf(r: WarrantyLookupRow) {
+  return [r.error, r.service_level, r.product_name].filter(Boolean).join(' · ') || '-'
+}
+
 /** 조회 일시 — 끝난 건은 결과 저장 시각, 진행 중이면 요청 시각 */
 function lookupTime(r: WarrantyLookupRow) {
   const iso = isOpen(r) ? r.created_at : r.updated_at
-  return iso ? fmtTime(iso) : '-'
+  if (!iso) return '-'
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
 async function loadState() {

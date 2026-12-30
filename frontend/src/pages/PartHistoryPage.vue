@@ -75,7 +75,7 @@
                 <div v-if="item.part_number" class="text-3xs font-mono text-slate-400">{{ item.part_number }}</div>
               </td>
               <td class="px-4 py-3">
-                <span class="px-2 py-0.5 rounded-full text-3xs font-bold bg-slate-100 text-slate-600">
+                <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-3xs font-bold bg-slate-100 text-slate-600">
                   {{ item.category || '미분류' }}
                 </span>
               </td>

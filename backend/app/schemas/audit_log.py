@@ -15,5 +15,7 @@ class AuditLogOut(BaseModel):
     before: dict | None
     after: dict | None
     created_at: datetime
+    user_name: str | None = None
+    resource_label: str | None = None
 
     model_config = {"from_attributes": True}

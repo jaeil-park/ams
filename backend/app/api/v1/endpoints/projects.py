@@ -15,7 +15,7 @@ from app import crud, models, schemas
 from app.core.deps import get_db, get_current_user
 from app.schemas.common import ResponseEnvelope, MetaSchema
 from app.services import nas_docs
-from app.services.audit import log_action
+from app.services.audit import log_action, snapshot
 from app.services.po_link import pending_usage_approvals, relink_po, usage_po_filter
 from app.services.completion_check import (
     blocking_reasons,
@@ -338,7 +338,8 @@ async def update_project(
                 detail="유효하지 않은 고객사 ID입니다."
             )
             
-    before_state = {"name": project.name, "status": project.status}
+    before_state = {"name": project.name, "status": project.status, **snapshot(project, obj_in)}
+    before_state.pop("completion_exemptions", None)   # 기록 형식이 달라 비교하지 않는다
     old_po = project.po_number
     # 상태 값이 함께 전달되면 '바뀌었는지'와 무관하게 연동을 수행한다.
     # 전환 시점에만 돌리면, 기능 추가 이전에 이미 완료 처리된 프로젝트나
